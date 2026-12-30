@@ -1,0 +1,3 @@
+#!/bin/sh
+# a Python that has capstone, for the analysis tools (not needed by the build):  CAPSTONE_PYTHON=.../bin/python tools/py ...
+exec "${CAPSTONE_PYTHON:-python3}" "$@"

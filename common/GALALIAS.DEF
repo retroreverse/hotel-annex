@@ -1,0 +1,3 @@
+LIBRARY GALALIAS.dll
+EXPORTS
+    _alsofusr
