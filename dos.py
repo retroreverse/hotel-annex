@@ -18,7 +18,7 @@ from modules import DOS
 import genmsg
 BASE = HERE / 'w2hotel-dos'
 SRC, OBJ, OUT, REF = (BASE / n for n in ('src', 'obj', 'out', 'ref'))
-RESEARCH = Path.home().joinpath('agent/dedos') / 'research'
+RESEARCH = Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research'
 MOUNTS = {
     'b': RESEARCH / 'dos-ico/toolchain/BC45',           # Borland C++ 4.52
     'p': RESEARCH / 'dos-ico/toolchain/PHAR312',        # Phar Lap 286|DOS-Extender SDK 3.12

@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / 'tools')]
 from modules import NT
 PREFIX, COMMON = HERE / '.wine', HERE / 'common'
-DEDOS = Path.home().joinpath('agent/dedos')
+DEDOS = Path(os.environ.get('RETRO_WORKSPACE', '.'))
 BC = DEDOS / 'research/nt-gsbl/toolchain/BC5'
 BCINC = DEDOS / 'research/nt-gsbl/toolchain/BC5/INCLUDE'
 FAKETIME = DEDOS / 'research/elwynor-rebuilds/ezedmpst/classic/EZEDMPST/libfaketime.so.1'
@@ -73,7 +73,7 @@ def build(name, extra=()):
     for l in m['libs']:                        # import libraries of other modules: from their names
         d = COMMON / f'{l.upper()}.DEF'
         if d.exists(): libs[l] = obj / f'{l.upper()}.LIB'; run(['wine', BC / 'BIN/IMPLIB.EXE', win(libs[l]), win(d)], obj / f'{l.upper()}.LOG', environment(m['compiled']))
-    libraries = [libs.get(l, HERE / f'vendor/lib/{l}.lib') for l in m['libs']]
+    libraries = [libs.get(l, Path(os.environ.get('WG3_LIB', os.environ.get('WG3_SDK', str(HERE / 'vendor/lib')))) / f'{l}.lib') for l in m['libs']]
     dll = out / m['dll']
     (obj / 'LINK.RSP').write_text(f'{m.get("link", "-Tpd -ap -c -m -V3.10")} ' + ' +\n'.join(map(win, objects)) + f',{win(dll)},{win(obj / (name + ".MAP"))},+\n' + ' +\n'.join(map(win, libraries)) + '\n')
     run(['wine', BC / 'BIN/TLINK32.EXE', '@' + win(obj / 'LINK.RSP')], obj / 'LINK.LOG', environment(m['linked']))

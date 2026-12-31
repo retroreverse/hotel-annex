@@ -1,7 +1,7 @@
 """fast.py NAME SRC FUNC ADDR < variants (see try.py): compile only, compare register sequences with the original"""
 import subprocess,sys,re,difflib,os
 from pathlib import Path
-H=Path.home().joinpath('agent/dedos/reconstructions/utilities/hotel-annex'); sys.path[:0]=[str(H),str(H/'tools')]
+H=Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'reconstructions/utilities/hotel-annex'; sys.path[:0]=[str(H),str(H/'tools')]
 import nt
 from pe import PE
 from modules import NT
