@@ -260,6 +260,7 @@ struct fesession region_session={
 
 #define ISSET(var,flag) ((var)&(flag) ? 1 : 0)
 
+/* Mark the start of the editor routines. */
 void EXPORT
 hotel_edit_funcs(void)
 {
@@ -318,8 +319,9 @@ int number)
      }
 }
 
+/* The editor has finished. */
 void
-region_done(                       /* the editor has finished              */
+region_done(
 int save)
 {
      struct rgneditor *editor;
@@ -367,8 +369,9 @@ int save)
      rstmbk();
 }
 
+/* Called by FEdit. */
 int
-region_event(                      /* called by FEdit                      */
+region_event(
 int field,
 int why)
 {
@@ -468,8 +471,9 @@ edit_room(void)                    /* the current one                      */
           room->flags&=~flag; \
      }
 
+/* The editor has finished. */
 void
-room_done(                         /* the editor has finished              */
+room_done(
 int save)
 {
      struct roomeditor *editor;
@@ -500,8 +504,9 @@ int save)
      rstmbk();
 }
 
+/* Called by FEdit. */
 int
-room_event(                        /* called by FEdit                      */
+room_event(
 int field,
 int why)
 {
@@ -621,6 +626,7 @@ edit_options(void)
      }
 }
 
+/* Finish the options edit and apply the changes if accepted. */
 void
 options_done(
 int save)
@@ -657,8 +663,9 @@ int save)
      rstmbk();
 }
 
+/* Called by FEdit. */
 int
-options_event(                     /* called by FEdit                      */
+options_event(
 int field,
 int why)
 {
@@ -814,8 +821,9 @@ int aborted)
      return(1);
 }
 
+/* Newsflash. */
 int
-news_done(                         /* newsflash                            */
+news_done(
 int aborted)
 {
      int number;
@@ -862,6 +870,7 @@ int aborted)
      return(1);
 }
 
+/* Mark the end of the editor routines. */
 void EXPORT
 hotel_edit_endfuncs(void)
 {

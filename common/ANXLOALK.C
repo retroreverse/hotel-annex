@@ -44,8 +44,9 @@ GBOOL (*anxHookAnnounce)(voidrou annorou)=plain_hookannounce;
 CHAR anxcompatible[]="ANNEX RELOADER-COMPATIBLE DLL";
 GBOOL anxreloader=FALSE;           /* is the reloader there?               */
 
+/* Look for the reloader. */
 GBOOL EXPORT
-anxLoaderInit(VOID)                /* look for the reloader                */
+anxLoaderInit(VOID)
 {
      HMODULE loader;
      GBOOL (*inform)(VOID);
@@ -80,8 +81,9 @@ anxLoaderInit(VOID)                /* look for the reloader                */
      return(1);
 }
 
+/* Stgopt() without memory to be freed. */
 CHAR *
-anxstgopt(                         /* stgopt() without memory to be freed  */
+anxstgopt(
 INT msgnum)
 {
      static CHAR option[OPTSIZ];
@@ -93,12 +95,14 @@ INT msgnum)
      return(option);
 }
 
+/* Worldgroup can't take anything back. */
 INT
-no_undo()                          /* Worldgroup can't take anything back  */
+no_undo()
 {
      return(0);
 }
 
+/* Reserve per-user volatile data through the standard host API. */
 GBOOL
 plain_dclvda(
 INT size)
@@ -107,6 +111,7 @@ INT size)
      return(1);
 }
 
+/* Register a global command with the default priority. */
 INT
 plain_registerglobal(
 globcmd rouptr)
@@ -114,6 +119,7 @@ globcmd rouptr)
      return(anxglobalfix(rouptr,ANYPRIO));
 }
 
+/* Register a global command with the supplied priority. */
 INT
 plain_registerglobalfix(
 globcmd rouptr,
@@ -122,6 +128,7 @@ USHORT prio)
      return(anxglobalfix(rouptr,prio));
 }
 
+/* Register a text variable through the standard host API. */
 INT
 plain_registertextvar(
 CHAR *name,
@@ -130,6 +137,7 @@ textvar varrou)
      return(register_textvar(name,varrou));
 }
 
+/* Register a module through the standard host API. */
 INT
 plain_registermodule(
 struct module *mod)
@@ -137,6 +145,7 @@ struct module *mod)
      return(register_module(mod));
 }
 
+/* Reserve storage for a module request through the host API. */
 GBOOL
 plain_dclmrq(
 INT size)
@@ -145,6 +154,7 @@ INT size)
      return(1);
 }
 
+/* Register a client/server agent through the host API. */
 GBOOL
 plain_registeragent(
 struct agent *agdptr)
@@ -153,6 +163,7 @@ struct agent *agdptr)
      return(1);
 }
 
+/* Register a callback for system announcements. */
 GBOOL
 plain_hookannounce(
 voidrou annorou)
@@ -161,6 +172,7 @@ voidrou annorou)
      return(1);
 }
 
+/* Append a callback to the host hook array. */
 GBOOL
 plain_hookvoid(
 INT handle,
@@ -170,6 +182,7 @@ voidrou rouptr)
      return(1);
 }
 
+/* Mark the end of the loader compatibility routines. */
 VOID EXPORT
 anxloalk_end_funcs(VOID)
 {

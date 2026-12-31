@@ -34,11 +34,11 @@
 #define MAXOUT    1000             /* wait until the output is shorter     */
 
 struct editor {                    /* for every user                       */
-     struct fe2session *session;
+     struct fe2session *session; /* Editor session supplied by the calling module. */
      INT nkeys;                    /*   keys that wait                     */
-     INT keys[NKEYS];
-     INT lastkey;
-     CHAR flags;
+     INT keys[NKEYS]; /* Queue of pending terminal keystrokes. */
+     INT lastkey; /* Most recently processed terminal key. */
+     CHAR flags; /* Terminal editor state flags. */
      CHAR keystate[3];             /*   see ANXKEY.C                       */
 };
 #define INEDIT    1                /*   flags: we get the keys             */
@@ -84,9 +84,9 @@ VOID fed_status(VOID);
 VOID fed_hangup(VOID);
 VOID fed_finish(VOID);
 
-CHAR dllversion[]="[[[DLLVERSION=2.07]]]";
+CHAR dllversion[]="[[[DLLVERSION=2.07]]]"; /* Embedded DLL version marker. */
 ULONG anxproductid=0L;             /* what the activation is for: nothing  */
-CHAR anxproduct[]="";
+CHAR anxproduct[]=""; /* Product name exposed to the module loader. */
 
 struct module fed_module={         /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -103,16 +103,16 @@ struct module fed_module={         /* module interface block               */
 
 GBOOL pad_after_gpf=FALSE;         /* option GPDMPADD: not used            */
 struct editor *editors=NULL;       /* every user                           */
-CHAR clear_screen[]="\x1b[0m\x1b[2J";
-CHAR save_cursor[]="\x1b[s";
-CHAR restore_cursor[]="\x1b[u";
-CHAR goto_cursor[]="\x1b[%d;%dH";
-CHAR cursor_left[]="\x1b[D";
-CHAR cursor_right[]="\x1b[C";
-CHAR cursor_up[]="\x1b[A";
-CHAR cursor_down[]="\x1b[B";
-CHAR *yes_or_no[2]={"NO","YES"};
-CHAR *menu_choices[3]={"EDIT","SAVE","QUIT"};
+CHAR clear_screen[]="\x1b[0m\x1b[2J"; /* Terminal sequence for clearing the display. */
+CHAR save_cursor[]="\x1b[s"; /* Terminal sequence for saving the cursor position. */
+CHAR restore_cursor[]="\x1b[u"; /* Terminal sequence for restoring the cursor position. */
+CHAR goto_cursor[]="\x1b[%d;%dH"; /* Format string for positioning the terminal cursor. */
+CHAR cursor_left[]="\x1b[D"; /* Terminal sequence for moving left. */
+CHAR cursor_right[]="\x1b[C"; /* Terminal sequence for moving right. */
+CHAR cursor_up[]="\x1b[A"; /* Terminal sequence for moving up. */
+CHAR cursor_down[]="\x1b[B"; /* Terminal sequence for moving down. */
+CHAR *yes_or_no[2]={"NO","YES"}; /* Labels for a two-choice boolean field. */
+CHAR *menu_choices[3]={"EDIT","SAVE","QUIT"}; /* Labels for the editor's action menu. */
 GBOOL refused=FALSE;               /* on the way back to a wrong field     */
 
 GBOOL start_help;                  /* begin with the help                  */
@@ -122,15 +122,17 @@ struct editor *edptr;              /* the current user                     */
 struct fe2session *sess;           /*   and his screen                     */
 CHAR colorbuf[16];                 /* ANSI sequence of a color             */
 
+/* No activation here: leaves the number. */
 VOID
-scramble(                          /* no activation here: leaves the number*/
+scramble(
 ULONG *number)                     /*   as it is                           */
 {
      *number=*number;
 }
 
+/* Call the module that uses the editor. */
 INT
-tell_module(                              /* call the module that uses the editor */
+tell_module(
 INT event,
 INT field,
 CHAR *data)
@@ -219,8 +221,9 @@ CHAR *data)
      } \
      *cp='\0';
 
+/* Lines of the same length, for editing. */
 VOID
-pad_text(                          /* lines of the same length, for editing*/
+pad_text(
 CHAR *text,
 struct fe2field *fld)
 {
@@ -248,8 +251,9 @@ struct fe2field *fld)
      stlcpy(from,vdatmp,fld->width*fld->height+1);
 }
 
+/* The opposite. */
 VOID
-unpad_text(                        /* the opposite                         */
+unpad_text(
 CHAR *text,
 struct fe2field *fld)
 {
@@ -279,8 +283,9 @@ struct fe2field *fld)
      stlcpy(text,vdatmp,fld->width*fld->height+1);
 }
 
+/* Get the lines of a list. */
 GBOOL
-scroll_list(                       /* get the lines of a list              */
+scroll_list(
 INT field,
 INT direction)                     /*   1=next, -1=last, 0=around the choice*/
 {
@@ -358,12 +363,13 @@ draw_funcs(VOID)
 {
 }
 
+/* Format text for the geometry and color of an editor field. */
 VOID
 draw_text(
 INT field,
 CHAR *text)
 {
-     struct fe2field *fld;
+     struct fe2field *fld; /* Field supplying the output layout and colors. */
      CHAR *cp;
      INT line;
      CHAR format[16];
@@ -403,8 +409,9 @@ CHAR *text)
      }
 }
 
+/* The help line of the current field. */
 VOID
-draw_tip(                          /* the help line of the current field   */
+draw_tip(
 CHAR *text)                        /*   or this text                       */
 {
      CHAR buffer[TIPSIZ];
@@ -428,6 +435,8 @@ CHAR *text)                        /*   or this text                       */
      SEND((restore_cursor));
 }
 
+/* Render an error in the configured editor field and restore the
+ * cursor. */
 VOID
 draw_error(
 CHAR *text)
@@ -446,8 +455,9 @@ CHAR *text)
      }
 }
 
+/* The keys for the current field. */
 VOID
-draw_hint(VOID)                    /* the keys for the current field       */
+draw_hint(VOID)
 {
      CHAR lowest[16];
      CHAR highest[16];
@@ -523,8 +533,9 @@ draw_hint(VOID)                    /* the keys for the current field       */
      SEND((restore_cursor));
 }
 
+/* Some lines of a list. */
 VOID
-draw_list(                         /* some lines of a list                 */
+draw_list(
 INT field,
 INT first,
 INT last)
@@ -615,12 +626,13 @@ INT last)
      }
 }
 
+/* Format and render the value of an editor field according to its type. */
 VOID
 draw_field(
 INT field)
 {
      CHAR buffer[TIPSIZ];
-     struct fe2field *fld;
+     struct fe2field *fld; /* Field describing the value and its display type. */
      SHORT *number;
      LONG *large;
 
@@ -708,8 +720,9 @@ INT field)
      }
 }
 
+/* The current field was changed. */
 VOID
-show_change(                       /* the current field was changed        */
+show_change(
 SHORT column,                      /*   where the cursor goes              */
 SHORT line)
 {
@@ -731,8 +744,9 @@ SHORT line)
           refused=FALSE; \
      }
 
+/* Validate the active field before accepting its new value. */
 GBOOL
-check_field(                       /* is what the user entered all right?  */
+check_field(
 INT field,
 SHORT move)                        /*   if not, go to the field            */
 {
@@ -852,8 +866,9 @@ SHORT move)                        /*   if not, go to the field            */
      return(1);
 }
 
+/* May the user go to this field? */
 GBOOL
-can_go(                            /* may the user go to this field?       */
+can_go(
 INT field)
 {
      struct fe2field *fld;
@@ -868,8 +883,9 @@ INT field)
      return(1);
 }
 
+/* Returns the field where the cursor is. */
 INT
-goto_field(                        /* returns the field where the cursor is*/
+goto_field(
 INT field)
 {
      INT step;
@@ -954,8 +970,9 @@ INT field)
      return(sess->field);
 }
 
+/* All of them. */
 VOID
-draw_fields(VOID)                  /* all of them                          */
+draw_fields(VOID)
 {
      INT i;
 
@@ -967,8 +984,9 @@ draw_fields(VOID)                  /* all of them                          */
      btuoes(usrnum,1);
 }
 
+/* Help before the editor starts. */
 VOID
-first_help(                        /* help before the editor starts        */
+first_help(
 SHORT msgnum)                      /*   <0=ours                            */
 {
      if (edptr->flags&INEDIT) {
@@ -992,8 +1010,9 @@ SHORT msgnum)                      /*   <0=ours                            */
      btuoes(usrnum,1);
 }
 
+/* On the current field. */
 VOID
-field_help(VOID)                   /* on the current field                 */
+field_help(VOID)
 {
      CHAR lowest[16];
      CHAR highest[16];
@@ -1055,6 +1074,7 @@ field_help(VOID)                   /* on the current field                 */
      }
 }
 
+/* Render the editor background from its message catalog. */
 VOID
 draw_screen(VOID)
 {
@@ -1073,8 +1093,9 @@ draw_screen(VOID)
      btuoes(usrnum,1);
 }
 
+/* Everything was sent: what is next? */
 VOID
-output_done(VOID)                  /* everything was sent: what is next?   */
+output_done(VOID)
 {
      edptr->flags&=~BUSY;
      btuoes(usrnum,0);
@@ -1104,8 +1125,9 @@ char_funcs(VOID)
 {
 }
 
+/* To the nearest field, 1=ok. */
 GBOOL
-move_sideways(                     /* to the nearest field, 1=ok           */
+move_sideways(
 INT direction)
 {
      INT x;
@@ -1162,6 +1184,7 @@ INT direction)
      return(1);
 }
 
+/* Notify the client module when Space activates the editor button. */
 VOID
 button_key(
 INT key)
@@ -1171,6 +1194,7 @@ INT key)
      }
 }
 
+/* Change the selected option and notify the editing session. */
 VOID
 choice_key(
 INT key)
@@ -1249,6 +1273,7 @@ INT key)
           } \
      }
 
+/* Navigate or select a value in the editor's list field. */
 VOID
 list_key(
 INT key)
@@ -1357,6 +1382,7 @@ INT key)
      SEND((goto_cursor,fld->locy+sess->line,fld->locx));
 }
 
+/* Edit the current short or long numeric field. */
 VOID
 number_key(
 INT key)
@@ -1413,8 +1439,9 @@ INT key)
      show_change(fld->width-1,0);
 }
 
+/* Look for a user-id: < > ? */
 VOID
-user_key(                          /* look for a user-id: < > ?            */
+user_key(
 struct fe2field *fld,
 INT key)
 {
@@ -1457,8 +1484,9 @@ INT key)
      dfaRstBlk();
 }
 
+/* A text of several lines. */
 VOID
-lines_key(                         /* a text of several lines              */
+lines_key(
 INT key)
 {
      INT length;
@@ -1568,6 +1596,7 @@ INT key)
      }
 }
 
+/* Apply a keystroke to the active line of a text field. */
 VOID
 text_key(
 INT key)
@@ -1690,18 +1719,20 @@ INT key)
      }
 }
 
+/* Keep date fields unchanged when the user types into one. */
 VOID
 date_key(                          /* Original: dates can't be entered yet */
 INT key)
 {
 }
 
+/* Apply the editor's key hook and dispatch the key to the active field. */
 VOID
 handle_key(
 INT key)
 {
-     INT pressed;
-     struct fe2field *fld;
+     INT pressed; /* Original key before the session's key hook runs. */
+     struct fe2field *fld; /* Active field used to dispatch the key. */
 
      fld=&sess->fields[sess->field];
      pressed=key;
@@ -1825,6 +1856,7 @@ INT key)
      }
 }
 
+/* Mark the end of the editor's character-input routines. */
 VOID EXPORT
 char_end(VOID)
 {
@@ -1851,8 +1883,9 @@ struct anxversion *answer)
      return(1);
 }
 
+/* Another module wants something. */
 INT EXPORT
-anxrequest__me(                    /* another module wants something       */
+anxrequest__me(
 INT what,
 VOID *answer)
 {
@@ -1887,13 +1920,15 @@ VOID *answer)
      }
 }
 
+/* Release the options allocated from the module's message catalog. */
 VOID
-free_options(VOID)                 /* there are none                       */
+free_options(VOID)
 {
 }
 
+/* Read the options, at any time. */
 VOID EXPORT
-reload__anxfed2(VOID)              /* read the options, at any time        */
+reload__anxfed2(VOID)
 {
      static GBOOL loaded=FALSE;
 
@@ -1911,8 +1946,9 @@ reload__anxfed2(VOID)              /* read the options, at any time        */
 
 INT link_modules(SHORT loaded);
 
+/* Start, also when loaded again. */
 SHORT EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 SHORT again)
 {
      if (!anxLoaderInit() && again) {
@@ -1931,6 +1967,7 @@ SHORT again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 VOID EXPORT
 init__anxfed2(VOID)
 {
@@ -1938,8 +1975,9 @@ init__anxfed2(VOID)
      anxreload__me(0);
 }
 
+/* Finish. */
 SHORT EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 SHORT forgood)
 {
      link_modules(0);
@@ -1950,12 +1988,14 @@ SHORT forgood)
      return(1);
 }
 
+/* Unload the module from the host shutdown callback. */
 VOID
 fed_finish(VOID)
 {
      anxunload__me(0);
 }
 
+/* Release character input and clear editor state for a dropped channel. */
 VOID
 fed_hangup(VOID)
 {
@@ -1965,15 +2005,17 @@ fed_hangup(VOID)
      setmem(&editors[usrnum],sizeof(struct editor),0);
 }
 
+/* Tell those that use the editor. */
 INT
-link_modules(                      /* tell those that use the editor       */
+link_modules(
 SHORT loaded)                      /*   Original: does nothing             */
 {
      return(0);
 }
 
+/* Interrupt: a character has come in. */
 CHAR
-key_pressed(                       /* interrupt: a character has come in   */
+key_pressed(
 INT chan,
 INT c)
 {
@@ -2001,8 +2043,9 @@ INT c)
      return(0);
 }
 
+/* From now on they come to us. */
 VOID
-take_keys(VOID)                    /* from now on they come to us          */
+take_keys(VOID)
 {
      struct editor *ed;
 
@@ -2034,6 +2077,7 @@ take_keys(VOID)                    /* from now on they come to us          */
      btutsw(usrnum,0);
 }
 
+/* Restore the terminal mode after character-at-a-time editing. */
 VOID
 release_keys(VOID)
 {
@@ -2061,6 +2105,7 @@ release_keys(VOID)
      usrptr->flags&=~NOGLOB;
 }
 
+/* Translate terminal status into editor events for the current session. */
 VOID
 fed_status(VOID)
 {
@@ -2104,8 +2149,9 @@ fed_status(VOID)
      }
 }
 
+/* Should not happen. */
 GBOOL
-fed_input(VOID)                    /* should not happen                    */
+fed_input(VOID)
 {
      edptr=&editors[usrnum];
      sess=edptr->session;
@@ -2128,8 +2174,9 @@ session_funcs(VOID)
 {
 }
 
+/* Report whether the caller's editor API version is supported. */
 INT EXPORT
-CheckEditorVersion(                /* 0=ok, 1=module too old, -1=too new   */
+CheckEditorVersion(
 INT version)
 {
      if (version < 256) {
@@ -2150,8 +2197,9 @@ INT version)
 #define WRONGFLD  7                /*   a field is not filled in correctly */
 #define NOSUCHF   8                /*   no such field                      */
 
+/* Start the editor, 0=ok. */
 INT EXPORT
-SessionShow(                       /* start the editor, 0=ok               */
+SessionShow(
 struct fe2session *session,
 INT field,
 SHORT help)
@@ -2231,8 +2279,9 @@ SHORT help)
      return(0);
 }
 
+/* Leave the editor for a while. */
 INT EXPORT
-SessionHide(                       /* leave the editor for a while         */
+SessionHide(
 struct fe2session *session,
 SHORT check)
 {
@@ -2254,8 +2303,9 @@ SHORT check)
      return(0);
 }
 
+/* Finish, 0=ok. */
 INT EXPORT
-SessionExit(                       /* finish, 0=ok                         */
+SessionExit(
 struct fe2session *session,
 SHORT save)
 {
@@ -2295,8 +2345,9 @@ SHORT save)
      return(0);
 }
 
+/* The module has changed this field. */
 INT EXPORT
-SessionDrawField(                  /* the module has changed this field    */
+SessionDrawField(
 INT field)
 {
      edptr=&editors[usrnum];
@@ -2317,8 +2368,9 @@ INT field)
      return(0);
 }
 
+/* Show an error message. */
 INT EXPORT
-SessionDrawError(                  /* show an error message                */
+SessionDrawError(
 CHAR *text)
 {
      edptr=&editors[usrnum];
@@ -2330,8 +2382,9 @@ CHAR *text)
      return(0);
 }
 
+/* Go to a field. */
 INT EXPORT
-SessionActivateField(              /* go to a field                        */
+SessionActivateField(
 INT field)
 {
      edptr=&editors[usrnum];
@@ -2351,8 +2404,9 @@ INT field)
      return(0);
 }
 
+/* Text of several lines to the form for. */
 INT EXPORT
-SessionPadString(                  /* text of several lines to the form for*/
+SessionPadString(
 CHAR *text,                        /*   the editor, or back; NULL=the one  */
 INT field,                         /*   of the field                       */
 SHORT pad)
@@ -2383,8 +2437,9 @@ SHORT pad)
      return(0);
 }
 
+/* After a crash: were we to blame? */
 SHORT EXPORT
-anxsentl__gpreport(                /* after a crash: were we to blame?     */
+anxsentl__gpreport(
 FILE *fp)
 {
      struct editor *ed;
@@ -2417,6 +2472,7 @@ FILE *fp)
      return(1);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

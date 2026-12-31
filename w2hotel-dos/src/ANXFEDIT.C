@@ -113,7 +113,7 @@ void fill_field(struct fefield *fld,void *source);
 int check_field(void);
 void find_user(void);
 
-char dllversion[]="[[[DLLVERSION=1.18]]]";
+char dllversion[]="[[[DLLVERSION=1.18]]]"; /* Embedded DLL version marker. */
 
 struct module fedit_module={       /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -130,7 +130,7 @@ struct module fedit_module={       /* module interface block               */
 
 int blocked=FALSE;                 /* let nobody in                        */
 int reloadable=TRUE;               /* no old modules use us                */
-char nothing[]="";
+char nothing[]=""; /* Shared empty string. */
 char gotoxy[]="\x1b[%d;%dH";       /* ANSI: cursor to                      */
 char keepcur[]="\x1b[s";           /*   remember where it is               */
 char backcur[]="\x1b[u";           /*   and go back there                  */
@@ -145,14 +145,16 @@ char blanks[LASTCOL+1];
 FILE *fedit_mb;                    /* messages                             */
 struct feuser *users;              /* every user                           */
 
+/* Used by ANXACT.C. */
 void
-scramble(                          /* used by ANXACT.C                     */
+scramble(
 unsigned long *number)
 {
 }
 
+/* What module is this? */
 int EXPORT
-anxversion__me(                    /* what module is this?                 */
+anxversion__me(
 struct anxversion *answer)
 {
      if (answer == NULL) {
@@ -167,8 +169,9 @@ struct anxversion *answer)
      return(1);
 }
 
+/* Another module wants something. */
 int EXPORT
-anxrequest__me(                    /* another module wants something       */
+anxrequest__me(
 int what,
 void *answer)
 {
@@ -208,8 +211,9 @@ void *answer)
      }
 }
 
+/* Can we work for this version? 0=no. */
 int EXPORT
-feditcheckversion(                 /* can we work for this version?  0=no  */
+feditcheckversion(
 int version)
 {
      if (version >= 0x110 && version <= 0x112) {
@@ -222,13 +226,15 @@ int version)
      return(0);
 }
 
+/* Release the options allocated from the module's message catalog. */
 void
-free_options(void)                 /* (there are none)                     */
+free_options(void)
 {
 }
 
+/* Read the options, at any time. */
 void EXPORT
-reload__anxfedit(void)             /* read the options, at any time        */
+reload__anxfedit(void)
 {
      static int loaded=FALSE;
 
@@ -242,8 +248,9 @@ reload__anxfedit(void)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Start, also when loaded again. */
 int EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 int again)
 {
      anxLoaderInit();
@@ -259,6 +266,7 @@ int again)
      return(1);
 }
 
+/* Start FEdit when the module is first loaded. */
 void EXPORT
 init__anxfedit(void)
 {
@@ -266,8 +274,9 @@ init__anxfedit(void)
      anxreload__me(0);
 }
 
+/* Finish. */
 int EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 int forgood)
 {
      free_options();
@@ -277,12 +286,14 @@ int forgood)
      return(1);
 }
 
+/* Release the FEdit module resources at host shutdown. */
 void
 fedit_finish(void)
 {
      anxunload__me(0);
 }
 
+/* Release the caller's editor buffer and character-input hook. */
 void
 fedit_hangup(void)
 {
@@ -296,14 +307,16 @@ fedit_hangup(void)
      setmem(usr,sizeof(struct feuser),0);
 }
 
+/* Handle line input while FEdit owns the channel. */
 int
 fedit_input(void)
 {
      return(1);
 }
 
+/* Work that a key can't do by itself. */
 void
-fedit_status(void)                 /* work that a key can't do by itself   */
+fedit_status(void)
 {
      struct feuser *usr;
      char where[10];
@@ -450,8 +463,9 @@ fedit_status(void)                 /* work that a key can't do by itself   */
      }
 }
 
+/* A password. */
 void
-show_stars(                        /* a password                           */
+show_stars(
 int chan,
 char *text)
 {
@@ -460,8 +474,9 @@ char *text)
      }
 }
 
+/* The GSBL calls this for every key. */
 char
-fedit_key(                         /* the GSBL calls this for every key    */
+fedit_key(
 int chan,                          /*   and when nothing is left to send   */
 int c)                             /*   (c=-1)                             */
 {
@@ -846,8 +861,9 @@ int c)                             /*   (c=-1)                             */
      return(0);
 }
 
+/* Start the screen. */
 void
-show_template(                     /* start the screen                     */
+show_template(
 char *text)
 {
      LOCK(usrnum);
@@ -859,8 +875,9 @@ char *text)
      outprf(usrnum);
 }
 
+/* Initialize the caller's FEdit session and draw its template. */
 int EXPORT
-feditstart(                        /* 0=ok, others=reason of the failure   */
+feditstart(
 struct fesession *session)
 {
      struct feuser *usr;
@@ -983,8 +1000,9 @@ struct fesession *session)
      return(0);
 }
 
+/* Leave the editor; 0=done. */
 int EXPORT
-feditfinish(                       /* leave the editor; 0=done             */
+feditfinish(
 int save)                          /*   and keep the new values?           */
 {
      struct feuser *usr;
@@ -1039,8 +1057,9 @@ int save)                          /*   and keep the new values?           */
      return(0);
 }
 
+/* Color of the active field. */
 int
-mix_colors(                        /* color of the active field            */
+mix_colors(
 int active,
 int color)
 {
@@ -1059,8 +1078,9 @@ int color)
      return(color);
 }
 
+/* Get the value of a field; 0=ok. */
 int EXPORT
-feditgetfield(                     /* get the value of a field; 0=ok       */
+feditgetfield(
 int chan,
 int field,
 void *dest)
@@ -1106,8 +1126,9 @@ void *dest)
      return(1);
 }
 
+/* The text for a value. */
 void
-fill_field(                        /* the text for a value                 */
+fill_field(
 struct fefield *fld,
 void *source)
 {
@@ -1162,8 +1183,9 @@ void *source)
      }
 }
 
+/* Show a field again; 0=ok. */
 int EXPORT
-feditupdatefield(                  /* show a field again; 0=ok             */
+feditupdatefield(
 int chan,
 int field,
 int moveto)                        /*   and make it the active one?        */
@@ -1278,8 +1300,9 @@ int moveto)                        /*   and make it the active one?        */
      return(0);
 }
 
+/* Give a field a new value; 0=ok. */
 int EXPORT
-feditsetfield(                     /* give a field a new value; 0=ok       */
+feditsetfield(
 int chan,
 int field,
 void *source,                      /*   NULL=its "source"                  */
@@ -1307,8 +1330,9 @@ int moveto)                        /*   -1=don't show it now               */
      return(feditupdatefield(chan,field,moveto));
 }
 
+/* Hide a field, or show it; 0=ok. */
 int EXPORT
-fedithidefield(                    /* hide a field, or show it; 0=ok       */
+fedithidefield(
 int chan,
 int field,
 int hide)
@@ -1332,6 +1356,7 @@ int hide)
      return(0);
 }
 
+/* Redraw the active FEdit template and its fields. */
 int EXPORT
 feditredrawscreen(
 int chan)
@@ -1340,6 +1365,7 @@ int chan)
      return(0);
 }
 
+/* Select the active field of the FEdit session. */
 int EXPORT
 feditactivefield(
 int chan)
@@ -1347,8 +1373,9 @@ int chan)
      return(users[chan].field);
 }
 
+/* Validate the active field before accepting its new value. */
 int
-check_field(void)                  /* 0=the new value is good              */
+check_field(void)
 {
      struct feuser *usr;
      struct fefield *fld;
@@ -1423,8 +1450,9 @@ check_field(void)                  /* 0=the new value is good              */
      }
 }
 
+/* Complete a name, or go through them. */
 void
-find_user(void)                    /* complete a name, or go through them  */
+find_user(void)
 {
      struct feuser *usr;
      struct fefield *fld;

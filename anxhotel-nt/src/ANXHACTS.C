@@ -33,60 +33,60 @@
 
 struct class {                     /* a class; also in ANXHACT2.DAT        */
      CHAR mark;                    /*   space: a class, not an action      */
-     CHAR name[NAMESIZ-1];
+     CHAR name[NAMESIZ-1]; /* Name that identifies the action class. */
      CHAR key[KEYSIZ];             /*   to use its actions                 */
      CHAR type[NAMESIZ];           /*   rooms where it works               */
      CHAR nottype[NAMESIZ];        /*     and where it does not            */
      SHORT color;                  /*   in lists; 0=class was deleted      */
-     CHAR desc[DESCSIZ];
+     CHAR desc[DESCSIZ]; /* Description displayed in the class list. */
      CHAR seekey[KEYSIZ];          /*   to see its actions                 */
 };
 
 struct record {                    /* an action in ANXHACT2.DAT            */
-     CHAR name[NAMESIZ];
-     CHAR class[NAMESIZ];
-     CHAR key[KEYSIZ];
-     SHORT spare;
+     CHAR name[NAMESIZ]; /* Stored action name used for lookup. */
+     CHAR class[NAMESIZ]; /* Name of the class containing the action. */
+     CHAR key[KEYSIZ]; /* Key required to use the action. */
+     SHORT spare; /* Reserved record space. */
      SHORT self;                   /*   where the texts are, -1=none: what */
      SHORT simple;                 /*   the user sees, others see if there */
      SHORT withtext;               /*   is nothing behind the action, with */
      SHORT withuser;               /*   a text, a user, and both           */
-     SHORT withboth;
-     CHAR text[900];
+     SHORT withboth; /* Response text when actor and target are both named. */
+     CHAR text[900]; /* Storage for the action's response strings. */
 };
 
 struct action {                    /* an action in memory                  */
-     CHAR name[NAMESIZ];
-     INT class;
-     CHAR key[KEYSIZ];
+     CHAR name[NAMESIZ]; /* Name entered for the action being edited. */
+     INT class; /* Index of the action's selected class. */
+     CHAR key[KEYSIZ]; /* Access key entered for the action. */
 };
 
 struct settings {                  /* a user in the settings editor        */
-     struct fe2field fields[2*NSETTING+6];
-     struct fe2session session;
+     struct fe2field fields[2*NSETTING+6]; /* Field descriptors used by the settings editor. */
+     struct fe2session session; /* FEdit II session for the caller's settings. */
      INT state;                    /*   where the user was before          */
-     INT substt;
-     SHORT local;
-     SHORT global;
-     SHORT gsecret;
-     SHORT others;
+     INT substt; /* Host input substate to restore after editing. */
+     SHORT local; /* Whether room actions are enabled. */
+     SHORT global; /* Whether global actions are enabled. */
+     SHORT gsecret; /* Whether global actions are private by default. */
+     SHORT others; /* Whether to receive actions involving other users. */
      INT class[NSETTING];          /*   shown in this line, -1=none        */
-     CHAR name[NSETTING][NAMEROOM];
-     SHORT setting[NSETTING];
+     CHAR name[NSETTING][NAMEROOM]; /* User-visible names of the available settings. */
+     SHORT setting[NSETTING]; /* Editable values for the action class settings. */
 };
 #define DONTUSE   0                /*   settings of a class                */
 #define SECRETLY  1
 #define PUBLICLY  2
 
 struct player {                    /* for every user                       */
-     USHORT flags;
-     USHORT access;
+     USHORT flags; /* Preferences and state flags for the channel. */
+     USHORT access; /* Action permissions available to the channel. */
      LONG allowed;                 /*   classes the user has the key for   */
      LONG here;                    /*     that work in this room           */
      LONG nouse;                   /*     the user doesn't want            */
      LONG secret;                  /*     are done secretly                */
      LONG unseen;                  /*     the user may not even see        */
-     struct settings *editor;
+     struct settings *editor; /* Active settings editor for the channel. */
 };
 #define LOCAL     0x0001           /*   flags: actions in the room         */
 #define GLOBAL    0x0004           /*     and anywhere                     */
@@ -131,9 +131,9 @@ VOID put_settings(VOID);
 INT acts_command(VOID);
 INT acts_hook(LONG event,SHORT arg,CHAR *text);
 
-CHAR dllversion[]="[[[DLLVERSION=2.00]]]";
+CHAR dllversion[]="[[[DLLVERSION=2.00]]]"; /* Embedded DLL version marker. */
 ULONG anxproductid=ACTPRODID;      /* what the activation is for           */
-CHAR anxproduct[]=ACTPRODUCT;
+CHAR anxproduct[]=ACTPRODUCT; /* Product name exposed to the module loader. */
 
 struct module acts_module={        /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -148,22 +148,22 @@ struct module acts_module={        /* module interface block               */
      acts_finish                   /*   finish-up (sys shutdown) routine     */
 };
 
-GBOOL hotel_there=FALSE;
+GBOOL hotel_there=FALSE; /* Whether the Hotel module is available. */
 USHORT default_flags=0;            /* settings of new users                */
-struct class *classes=NULL;
-INT nclasses=0;
+struct class *classes=NULL; /* Loaded action classes indexed by class number. */
+INT nclasses=0; /* Number of action classes currently loaded. */
 INT default_class=0;               /* the one called DEFAULT               */
 struct action *actions=NULL;       /* in alphabetical order                */
 struct player *players=NULL;       /* every user                           */
 CHAR flags_entry[]="ACTU:";        /* in the hotel's "environment"         */
-CHAR nouse_entry[]="ACTN:";
-CHAR secret_entry[]="ACTS:";
+CHAR nouse_entry[]="ACTN:"; /* Hotel environment entry for disabled action classes. */
+CHAR secret_entry[]="ACTS:"; /* Hotel environment entry for private action preferences. */
 LONG global_classes=0L;            /* classes that work globally           */
 
 INT acts_handle;                   /* our hook in the hotel                */
 INT per_line;                      /* actions in a line of the list        */
 CHAR prefix;                       /* of global actions, 0=none            */
-INT max_actions;
+INT max_actions; /* Configured upper limit on loaded actions. */
 CHAR *global_types;                /* types of rooms that count globally   */
 CHAR *default_nouse;               /* classes of new users                 */
 CHAR *default_secret;
@@ -171,7 +171,7 @@ GBOOL allow_textvar;               /* text variables in actions?           */
 HMCVFILE acts_mb;                  /* messages                             */
 DFAFILE *acts_db;                  /* data base                            */
 struct record *rec;                /*   a record                           */
-INT nactions;
+INT nactions; /* Number of loaded actions. */
 INT found;                         /* number of the action                 */
 CHAR *template;                    /* the text to be shown                 */
 CHAR *rest;                        /* what is behind the action and user   */
@@ -197,23 +197,23 @@ struct {                           /* action editor                        */
      CHAR withuser[160];
      CHAR withboth[160];
 } acted;
-CHAR cl_name[NAMESIZ];
-CHAR cl_key[KEYSIZ];
-CHAR cl_type[NAMESIZ];
-CHAR cl_nottype[NAMESIZ];
-SHORT cl_color;
-CHAR cl_desc[DESCSIZ];
-CHAR cl_seekey[KEYSIZ];
+CHAR cl_name[NAMESIZ]; /* Editable name of the selected class. */
+CHAR cl_key[KEYSIZ]; /* Editable access key for the selected class. */
+CHAR cl_type[NAMESIZ]; /* Editable room type that allows the class. */
+CHAR cl_nottype[NAMESIZ]; /* Editable room type that excludes the class. */
+SHORT cl_color; /* Editable display color for the selected class. */
+CHAR cl_desc[DESCSIZ]; /* Editable description of the selected class. */
+CHAR cl_seekey[KEYSIZ]; /* Editable key required to see the class. */
 INT class_user;                    /* class editor: who, where             */
-INT class_state;
-INT class_substt;
+INT class_state; /* Host module state to restore after the class edit. */
+INT class_substt; /* Host input substate to restore after the class edit. */
 INT class_edited;                  /*   -1=editor is free                  */
 
 INT action_tips[10]={              /* help for the fields below            */
      -1,AEDHCLAS,AEDHKEY,AEDHSELF,AEDHSIMP,AEDHSTXT,AEDHCPLX,AEDHCTXT,-1,-1
 };
 
-struct fe2field action_fields[]={
+struct fe2field action_fields[]={ /* Field layout for the action editor. */
      {10,2,15,1,3,FE2LABEL,0,acted.name,
       "Name of the action currently being edited."},
      {34,2,14,1,3,FE2CHOICE,0,&acted.class,
@@ -238,11 +238,11 @@ struct fe2session action_session={ /* the action editor                    */
      action_fields,10,15,&acts_mb,AEFEDITB,0,action_event,action_key
 };
 
-INT class_tips[9]={
+INT class_tips[9]={ /* Contextual help for fields in the class editor. */
      -1,CEDHKEY,CEDHKEY,CEDHTYPE,CEDHNTYP,CEDHLCOL,CEDHDESC,-1,-1
 };
 
-struct fe2field class_fields[10]={
+struct fe2field class_fields[10]={ /* Field layout for the class editor. */
      {9,3,14,1,3,FE2TEXT,FE2FIXED,cl_name,
       "Name of the class currently being edited."},
      {45,5,15,1,3,FE2TEXT,FE2NOSPC|FE2UPPER,cl_seekey,
@@ -265,8 +265,9 @@ struct fe2session class_session={  /* the class editor                     */
      class_fields,9,15,&acts_mb,CEFEDITB,0,class_event
 };
 
+/* Used by ANXACT.C. */
 VOID
-scramble(                          /* used by ANXACT.C                     */
+scramble(
 ULONG *number)
 {
      *number=ACTPLUS+*number/ACTSTEP;
@@ -332,6 +333,7 @@ CHAR *name)
      }
 }
 
+/* Commit class changes when requested and tear down the class editor. */
 VOID
 class_done(
 SHORT save)
@@ -362,8 +364,9 @@ SHORT save)
      all_rooms();
 }
 
+/* Called by FEdit II. */
 INT
-class_event(                       /* called by FEdit II                   */
+class_event(
 INT event,
 INT field,
 CHAR *key)
@@ -468,6 +471,7 @@ CHAR *name)
           rec->where=-1; \
      }
 
+/* Save the edited action when requested and release the edit session. */
 VOID
 action_done(
 SHORT save)
@@ -506,8 +510,9 @@ SHORT save)
 #define CTRLK     11
 #define CTRLP     16
 
+/* Keys that action_event() handles. */
 INT
-action_key(                        /* keys that action_event() handles     */
+action_key(
 INT field,
 INT key)
 {
@@ -520,8 +525,9 @@ INT key)
      return(key);
 }
 
+/* Called by FEdit II. */
 INT
-action_event(                      /* called by FEdit II                   */
+action_event(
 INT event,
 INT field,
 CHAR *key)
@@ -607,8 +613,9 @@ CHAR *name)
      return(1);
 }
 
+/* The one in rec. */
 GBOOL
-insert_action(VOID)                /* the one in rec                       */
+insert_action(VOID)
 {
      INT i;
      INT j;
@@ -650,8 +657,9 @@ insert_action(VOID)                /* the one in rec                       */
      return(1);
 }
 
+/* The one in rec. */
 GBOOL
-update_action(VOID)                /* the one in rec                       */
+update_action(VOID)
 {
      INT i;
 
@@ -677,6 +685,7 @@ update_action(VOID)                /* the one in rec                       */
      return(1);
 }
 
+/* Insert or update an action class in the database. */
 GBOOL
 put_class(
 INT number)
@@ -701,7 +710,7 @@ INT number)
  *   The settings editor                                                   *
  ***************************************************************************/
 
-CHAR *setting_names[3]={
+CHAR *setting_names[3]={ /* Labels displayed in the player settings editor. */
      "NO/DON'T RECEIVE","SECRETLY","PUBLICLY"
 };
 
@@ -735,8 +744,9 @@ INT pc_colors[16]={                /* ANSI colors as screen attributes     */
      0,8,12,10,14,9,13,11,15,4,2,6,1,5,3,7
 };
 
+/* Open the full-screen editor for the caller's action settings. */
 GBOOL
-edit_settings(VOID)                /* 1=started                            */
+edit_settings(VOID)
 {
      struct player *plr;
      struct settings *set;
@@ -804,6 +814,7 @@ edit_settings(VOID)                /* 1=started                            */
      }
 }
 
+/* Apply accepted action preferences and release the editor state. */
 VOID
 settings_done(
 SHORT save)
@@ -875,8 +886,9 @@ SHORT save)
 
 #define CTRLA     1
 
+/* Called by FEdit II. */
 INT
-settings_event(                    /* called by FEdit II                   */
+settings_event(
 INT event,
 INT field,
 CHAR *key)
@@ -938,8 +950,9 @@ CHAR *key)
      return(1);
 }
 
+/* Keys that settings_event() handles. */
 INT
-settings_key(                      /* keys that settings_event() handles   */
+settings_key(
 INT field,
 INT key)
 {
@@ -956,8 +969,9 @@ INT key)
 
 ANXPRODVERSION("HOTELeconference Actions","2.00")
 
+/* Read the options, at any time. */
 VOID EXPORT
-reload__anxhacts(VOID)             /* read the options, at any time        */
+reload__anxhacts(VOID)
 {
      static GBOOL loaded=FALSE;
 
@@ -995,6 +1009,7 @@ reload__anxhacts(VOID)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Register the actions module and set up its Hotel hooks. */
 VOID EXPORT
 init__anxhacts(VOID)
 {
@@ -1011,15 +1026,15 @@ init__anxhacts(VOID)
      acts_db=dfaOpen("anxhact2.dat",sizeof(struct record),NULL);
      actchecked=activated=TRUE;    /* needs no code                        */
      reload__anxhacts();
-     max_actions=numopt(MAXACTNS,1,1820);
-     hotel_there=HotelInitialize();
+     max_actions=numopt(MAXACTNS,1,1820); /* Configured upper limit on loaded actions. */
+     hotel_there=HotelInitialize(); /* Whether the Hotel module is available. */
      if (hotel_there) {
           acts_handle=(*HotelAddHook)(stgopt(ACTRTYPE),events,acts_hook,"Actions 2.00");
           if (!acts_handle) {
                catastro("ACTIONS COULDN'T HOOK HOTELECONFERENCE");
           }
      }
-     classes=(struct class *)alczer(MAXCLASS*sizeof(struct class));
+     classes=(struct class *)alczer(MAXCLASS*sizeof(struct class)); /* Loaded action classes indexed by class number. */
      actions=(struct action *)alczer(max_actions*sizeof(struct action));
      players=(struct player *)alczer(nterms*sizeof(struct player));
      load_actions();
@@ -1050,8 +1065,9 @@ init__anxhacts(VOID)
      }
 }
 
+/* What may the current user do? */
 VOID
-acts_access(VOID)                  /* what may the current user do?        */
+acts_access(VOID)
 {
      struct player *plr;
 
@@ -1072,6 +1088,7 @@ acts_access(VOID)                  /* what may the current user do?        */
      rstmbk();
 }
 
+/* Set up the caller's action access and any logon prompts. */
 GBOOL
 acts_logon(VOID)
 {
@@ -1090,6 +1107,8 @@ acts_logon(VOID)
      return(0);
 }
 
+/* Release a caller's edit session and clear their action preferences in
+ * memory. */
 VOID
 acts_hangup(VOID)
 {
@@ -1105,6 +1124,7 @@ acts_hangup(VOID)
      setmem(&players[usrnum],sizeof(struct player),0);
 }
 
+/* Close the action database and message catalog at shutdown. */
 VOID
 acts_finish(VOID)
 {
@@ -1112,8 +1132,9 @@ acts_finish(VOID)
      dfaClose(acts_db);
 }
 
+/* Text variable: prefix of the globals. */
 CHAR *
-var_prefix(VOID)                   /* text variable: prefix of the globals */
+var_prefix(VOID)
 {
      static CHAR disabled[]="(disabled)";
      static CHAR text[]="?";
@@ -1122,8 +1143,9 @@ var_prefix(VOID)                   /* text variable: prefix of the globals */
      return(prefix != '\0' ? text : disabled);
 }
 
+/* The global ACTION command. */
 CHAR *
-var_action(VOID)                   /*   the global ACTION command          */
+var_action(VOID)
 {
      static CHAR disabled[]="(disabled)";
      static CHAR text[]="?ACTION";
@@ -1132,8 +1154,9 @@ var_action(VOID)                   /*   the global ACTION command          */
      return(prefix != '\0' ? text : disabled);
 }
 
+/* Commands typed anywhere on the BBS. */
 INT
-acts_global(VOID)                  /* commands typed anywhere on the BBS   */
+acts_global(VOID)
 {
      CHAR *cp;
 
@@ -1270,6 +1293,7 @@ CHAR *code)
      return((*HotelColorizeANSI)(fore,back,blink,&saved));
 }
 
+/* Read action and class definitions from the database into memory. */
 VOID
 load_actions(VOID)
 {
@@ -1315,11 +1339,12 @@ load_actions(VOID)
                n++;
           }
      } while (dfaQueryNX());
-     nactions=n;
+     nactions=n; /* Number of loaded actions. */
 }
 
+/* Sets found. */
 GBOOL
-find_action(                       /* sets found                           */
+find_action(
 CHAR *name,
 SHORT check)                       /*   only those the user may use        */
 {
@@ -1330,7 +1355,7 @@ SHORT check)                       /*   only those the user may use        */
      LONG usable;
 
      low=0;
-     high=nactions;
+     high=nactions; /* Number of loaded actions. */
      while (low != high) {
           middle=(high+low)/2;
           rc=stricmp(name,actions[middle].name);
@@ -1364,13 +1389,14 @@ SHORT check)                       /*   only those the user may use        */
      return(0);
 }
 
+/* What is between [ and ]. */
 VOID
-text_variable(                     /* what is between [ and ]              */
+text_variable(
 CHAR *name,
 INT view,                          /*   0=for the user, 1=target, 2=others */
 SHORT help)                        /*   in a help text                     */
 {
-     static CHAR nothing[]="";
+     static CHAR nothing[]=""; /* Shared empty string. */
      static CHAR newline[]="\r";
      static CHAR ansi[]="\x1b[";
      static CHAR letter[]="A";
@@ -1509,8 +1535,9 @@ SHORT help)                        /*   in a help text                     */
      outroom-=n;
 }
 
+/* Fill in the template. */
 VOID
-show_text(                         /* fill in the template                 */
+show_text(
 INT view,
 SHORT help)
 {
@@ -1583,8 +1610,9 @@ SHORT help)
      prfmlt(globally ? ACTGLTRL : ACTSHTRL);
 }
 
+/* On the action in rec. */
 VOID
-action_help(VOID)                  /* on the action in rec                 */
+action_help(VOID)
 {
      CHAR name[NAMESIZ+2];
 
@@ -1660,8 +1688,9 @@ global_users(VOID)                 /* take out those who can't be reached  */
      return(1);
 }
 
+/* Those who want only their own. */
 VOID
-other_users(VOID)                  /* those who want only their own        */
+other_users(VOID)
 {
      LONG *targets;
      LONG *users;
@@ -1678,8 +1707,9 @@ other_users(VOID)                  /* those who want only their own        */
      }
 }
 
+/* Those who don't want this class. */
 GBOOL
-class_users(                       /* those who don't want this class      */
+class_users(
 SHORT complain)                    /*   is anybody left?                   */
 {
      LONG *targets;
@@ -1717,8 +1747,9 @@ SHORT complain)                    /*   is anybody left?                   */
      return(1);
 }
 
+/* The one that find_action() found. */
 GBOOL
-do_action(VOID)                    /* the one that find_action() found     */
+do_action(VOID)
 {
      struct player *plr=&players[usrnum];
      CHAR unused1[10];             /* Original: not used                   */
@@ -1900,6 +1931,8 @@ do_action(VOID)                    /* the one that find_action() found     */
      return(1);
 }
 
+/* List actions available to the caller, optionally restricted to a
+ * class. */
 VOID
 list_actions(
 CHAR *class,                       /* only of this class, or NULL          */
@@ -1912,7 +1945,7 @@ SHORT usable)                      /* only those the user can use          */
      INT color;
      CHAR unused1[10];             /* Original: not used                   */
      CHAR unused2[8];
-     CHAR nothing[]="";
+     CHAR nothing[]=""; /* Shared empty string. */
      INT i;
      INT n;
      INT c;
@@ -1921,7 +1954,7 @@ SHORT usable)                      /* only those the user can use          */
 
      n=0;
      setmbk(acts_mb);
-     for (i=0 ; i < nclasses ; i++) {
+     for (i=0 ; i < nclasses ; i++) { /* Number of action classes currently loaded. */
           shown[i]=0;
           if (classes[i].color == 0) {
                continue;
@@ -1954,7 +1987,7 @@ SHORT usable)                      /* only those the user can use          */
      else {
           prfmsg(globally ? GLSTHEAD : ALSTHEAD);
      }
-     for (i=0 ; i < nclasses ; i++) {
+     for (i=0 ; i < nclasses ; i++) { /* Number of action classes currently loaded. */
           if (shown[i]) {
                prfmsg(shown[i] > 1 ? ALSTLGND : ALSTLGDS,HotelAnsiColor(classes[i].color),&classes[i].mark,classes[i].desc);
           }
@@ -1965,7 +1998,7 @@ SHORT usable)                      /* only those the user can use          */
      else {
           prfmsg(ALSTLGLS);
      }
-     for (i=0 ; i < nactions ; i++) {
+     for (i=0 ; i < nactions ; i++) { /* Number of loaded actions. */
           if (btuoba(usrnum) < 256) {
                break;
           }
@@ -2023,7 +2056,7 @@ room_classes(VOID)                 /* what works in the room of the user   */
 
      plr=&players[usrnum];
      plr->here=0;
-     for (i=0 ; i < nclasses ; i++) {
+     for (i=0 ; i < nclasses ; i++) { /* Number of action classes currently loaded. */
           if (!(*HotelRoomHasType)(NULL,classes[i].nottype)
            && (*HotelRoomHasType)(NULL,classes[i].type)) {
                plr->here|=1L<<i;
@@ -2031,8 +2064,9 @@ room_classes(VOID)                 /* what works in the room of the user   */
      }
 }
 
+/* The classes have changed. */
 VOID
-all_rooms(VOID)                    /* the classes have changed             */
+all_rooms(VOID)
 {
      INT i;
      INT saved;
@@ -2048,6 +2082,7 @@ all_rooms(VOID)                    /* the classes have changed             */
      curusr(saved);
 }
 
+/* Read the caller's action preferences from the Hotel environment. */
 VOID
 get_settings(VOID)
 {
@@ -2063,21 +2098,21 @@ get_settings(VOID)
      }
      plr->nouse=0;
      cp=(*HotelGetEnv)(usaptr->userid,nouse_entry,default_nouse);
-     for (i=0 ; i < nclasses ; i++) {
+     for (i=0 ; i < nclasses ; i++) { /* Number of action classes currently loaded. */
           if ((*HotelTypeInList)(classes[i].name,cp)) {
                plr->nouse|=1L<<i;
           }
      }
      plr->secret=0;
      cp=(*HotelGetEnv)(usaptr->userid,secret_entry,default_secret);
-     for (i=0 ; i < nclasses ; i++) {
+     for (i=0 ; i < nclasses ; i++) { /* Number of action classes currently loaded. */
           if ((*HotelTypeInList)(classes[i].name,cp)) {
                plr->secret|=1L<<i;
           }
      }
      plr->allowed=0;
      plr->unseen=0;
-     for (i=0 ; i < nclasses ; i++) {
+     for (i=0 ; i < nclasses ; i++) { /* Number of action classes currently loaded. */
           if (haskey(classes[i].key)) {
                plr->allowed|=1L<<i;
           }
@@ -2087,6 +2122,7 @@ get_settings(VOID)
      }
 }
 
+/* Persist the caller's action settings through the Hotel environment. */
 VOID
 put_settings(VOID)
 {
@@ -2098,14 +2134,14 @@ put_settings(VOID)
      sprintf(text,"%d",plr->flags);
      (*HotelPutEnv)(usaptr->userid,flags_entry,text);
      setmem(vdatmp,vdasiz,0);
-     for (i=0 ; i < nclasses ; i++) {
+     for (i=0 ; i < nclasses ; i++) { /* Number of action classes currently loaded. */
           if ((1L<<i)&plr->nouse) {
                strcat(vdatmp,&classes[i].mark);
           }
      }
      (*HotelPutEnv)(usaptr->userid,nouse_entry,vdatmp+1);
      setmem(vdatmp,vdasiz,0);
-     for (i=0 ; i < nclasses ; i++) {
+     for (i=0 ; i < nclasses ; i++) { /* Number of action classes currently loaded. */
           if ((1L<<i)&plr->secret) {
                strcat(vdatmp,&classes[i].mark);
           }
@@ -2113,13 +2149,14 @@ put_settings(VOID)
      (*HotelPutEnv)(usaptr->userid,secret_entry,vdatmp+1);
 }
 
+/* All, not used, secretly, publicly. */
 VOID
-show_classes(VOID)                 /* all, not used, secretly, publicly    */
+show_classes(VOID)
 {
      INT i;
 
      setmem(vdatmp,vdasiz,0);
-     for (i=0 ; i < nclasses ; i++) {
+     for (i=0 ; i < nclasses ; i++) { /* Number of action classes currently loaded. */
                                    /* Original: any class will do          */
           if (players[usrnum].allowed && !((1L<<i)&players[usrnum].unseen)) {
                strcat(vdatmp,HotelAnsiColor(classes[i].color));
@@ -2148,8 +2185,9 @@ show_classes(VOID)                 /* all, not used, secretly, publicly    */
      prfmsg(globally ? SETTGHLP : SETTLHLP);
 }
 
+/* Setting of the class margv[2]. */
 VOID
-set_class(                         /* setting of the class margv[2]        */
+set_class(
 SHORT nouse,
 SHORT secret)
 {
@@ -2159,7 +2197,7 @@ SHORT secret)
           show_classes();
           return;
      }
-     for (i=0 ; i < nclasses ; i++) {
+     for (i=0 ; i < nclasses ; i++) { /* Number of action classes currently loaded. */
           if (sameto(margv[2],classes[i].name)) {
                break;
           }
@@ -2167,7 +2205,7 @@ SHORT secret)
      if (i < nclasses) {
           strcpy(margv[2],classes[i].name);
      }
-     if (i == nclasses) {
+     if (i == nclasses) { /* Number of action classes currently loaded. */
           prfmsg(AUCNOFND,margv[2]);
           prfmsg(globally ? SETTGHLP : SETTLHLP);
           return;
@@ -2189,25 +2227,26 @@ SHORT secret)
      show_classes();
 }
 
+/* The class margv[2]. */
 VOID
-delete_class(VOID)                 /* the class margv[2]                   */
+delete_class(VOID)
 {
      INT i;
      INT n;
 
-     for (i=0 ; i < nclasses ; i++) {
+     for (i=0 ; i < nclasses ; i++) { /* Number of action classes currently loaded. */
           if (sameto(margv[2],classes[i].name)) {
                break;
           }
      }
-     if (i == nclasses) {
+     if (i == nclasses) { /* Number of action classes currently loaded. */
           prfmsg(DELCLNOC,margv[2]);
           return;
      }
-     prfmsg(DELCLBEG,classes[i].name);
+     prfmsg(DELCLBEG,classes[i].name); /* Loaded action classes indexed by class number. */
      outprf(usrnum);
      clrprf();
-     for (n=0 ; n < nactions ; n++) {
+     for (n=0 ; n < nactions ; n++) { /* Number of loaded actions. */
           if (i == actions[n].class) {
                delete_action(actions[n].name);
                n--;
@@ -2218,9 +2257,9 @@ delete_class(VOID)                 /* the class margv[2]                   */
           dfaDelete();
      }
      dfaRstBlk();
-     classes[i].nottype[0]='\0';
-     strcpy(classes[i].desc,"(deleted)");
-     classes[i].color=0;
+     classes[i].nottype[0]='\0'; /* Loaded action classes indexed by class number. */
+     strcpy(classes[i].desc,"(deleted)"); /* Loaded action classes indexed by class number. */
+     classes[i].color=0; /* Loaded action classes indexed by class number. */
      all_rooms();
      prfmsg(DELCLEND);
 }
@@ -2233,8 +2272,9 @@ delete_class(VOID)                 /* the class margv[2]                   */
      put_settings(); \
      return(1);
 
+/* The ACTION command. */
 INT
-acts_command(VOID)                 /* the ACTION command                   */
+acts_command(VOID)
 {
      INT flags;
      CHAR *cp;
@@ -2386,8 +2426,9 @@ acts_command(VOID)                 /* the ACTION command                   */
      return(0);
 }
 
+/* The hotel asks for help. */
 INT
-acts_help(                         /* the hotel asks for help              */
+acts_help(
 USHORT what,                       /*   1=in general, 2=types of rooms     */
 SHORT arg,
 CHAR *topic)
@@ -2423,8 +2464,9 @@ CHAR *topic)
      return(0);
 }
 
+/* Called by the hotel. */
 INT
-acts_hook(                         /* called by the hotel                  */
+acts_hook(
 LONG event,
 SHORT arg,
 CHAR *text)
@@ -2470,6 +2512,7 @@ CHAR *text)
      return(0);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

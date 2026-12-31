@@ -15,8 +15,9 @@
 #define CALLIND   0x15ff           /* CALL DWORD PTR [address]             */
 #define NEARRET   0xc3             /* RET                                  */
 
+/* Put the new routine in, or the old. */
 BOOL EXPORT
-ThunkInOut(                        /* put the new routine in, or the old   */
+ThunkInOut(
 struct thunk *thunk,
 INT in)
 {
@@ -35,8 +36,9 @@ INT in)
      return(TRUE);
 }
 
+/* Prepare it, and put it in if "in". */
 struct thunk * EXPORT
-ThunkCreate(                       /* prepare it, and put it in if "in"    */
+ThunkCreate(
 VOID *oldrou,
 VOID *newrou,
 INT in)
@@ -60,6 +62,7 @@ INT in)
      return(thunk);
 }
 
+/* Release the executable storage allocated for a thunk. */
 VOID EXPORT
 ThunkDestroy(
 struct thunk *thunk)

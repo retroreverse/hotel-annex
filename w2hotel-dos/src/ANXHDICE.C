@@ -37,9 +37,9 @@ void dice_finish(void);
 void dice_hangup(void);
 int dice_hook(long event,int arg,char *text);
 
-char dllversion[]="[[[DLLVERSION=1.09]]]";
+char dllversion[]="[[[DLLVERSION=1.09]]]"; /* Embedded DLL version marker. */
 unsigned long anxproductid=0L;             /* what the activation is for: nothing  */
-char anxproduct[]="";
+char anxproduct[]=""; /* Product name exposed to the module loader. */
 
 struct module dice_module={        /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -58,9 +58,9 @@ int dice_handle;                   /* our hook in the hotel                */
 FILE *dice_mb;                     /* messages                             */
 unsigned *flags;                   /* of every user                        */
 char *use_key;                     /* key for the dice                     */
-char *dice_command;
-char *roll_command;
-char *help_topic;
+char *dice_command; /* Configured command word for rolling dice. */
+char *roll_command; /* Alternate command word for rolling dice. */
+char *help_topic; /* Configured help topic for the dice add-on. */
 unsigned *flagptr;                 /* flags of the current user            */
 
 ANXFREE
@@ -69,6 +69,7 @@ ANXVERSION("HOTELeconference Dice","1.09")
 
 ANXREQUEST
 
+/* Release the options allocated from the module's message catalog. */
 void
 free_options(void)
 {
@@ -78,8 +79,9 @@ free_options(void)
      free(help_topic);
 }
 
+/* Read the options, at any time. */
 void EXPORT
-reload__anxhdice(void)             /* read the options, at any time        */
+reload__anxhdice(void)
 {
      static int loaded=FALSE;
 
@@ -97,8 +99,10 @@ reload__anxhdice(void)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Attach the add-on to the Hotel when loaded and forget its link on
+ * unload. */
 int
-anxdepend__anxhotel(               /* the reloader (un)loaded the hotel    */
+anxdepend__anxhotel(
 int loaded)
 {
      long events=HOTINPUT;
@@ -117,8 +121,9 @@ int loaded)
      return(1);
 }
 
+/* Start, also when loaded again. */
 int EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 int again)
 {
      if (!anxLoaderInit() && again) {
@@ -135,6 +140,7 @@ int again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 void EXPORT
 init__anxhdice(void)
 {
@@ -142,8 +148,9 @@ init__anxhdice(void)
      anxreload__me(0);
 }
 
+/* Finish. */
 int EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 int forgood)
 {
      free(flags);
@@ -156,20 +163,23 @@ int forgood)
      return(1);
 }
 
+/* Unload the module from the host shutdown callback. */
 void
 dice_finish(void)
 {
      anxunload__me(0);
 }
 
+/* Clear the per-channel dice state on disconnect. */
 void
 dice_hangup(void)
 {
      setmem(&flags[usrnum],sizeof(int),0);
 }
 
+/* A random number, 0 to limit-1. */
 int
-random_below(                      /* a random number, 0 to limit-1        */
+random_below(
 int limit)
 {
      static unsigned range=RAND_MAX+1;
@@ -195,13 +205,15 @@ int limit)
      return((long)limit*last/range);
 }
 
+/* Parse a dice expression, roll the requested dice, and report the
+ * result. */
 void
-roll_dice(                         /* "3", "2d8", "d20" ...                */
+roll_dice(
 char *text)
 {
-     int ndice=1;
-     int sides=DEFSIDES;
-     int total;
+     int ndice=1; /* Number of dice to roll. */
+     int sides=DEFSIDES; /* Number of sides on one die. */
+     int total; /* Sum of all dice rolled for the request. */
      int roll;
      int i;
 
@@ -242,8 +254,9 @@ char *text)
      (*HotelOutput)(4);
 }
 
+/* ROLL ... */
 int
-roll_input(void)                   /* ROLL ...                             */
+roll_input(void)
 {
      if (margc == 1) {
           prfmsg(HELPDICE);
@@ -265,8 +278,9 @@ roll_input(void)                   /* ROLL ...                             */
      return(0);
 }
 
+/* DICE ... */
 int
-dice_input(void)                   /* DICE ...                             */
+dice_input(void)
 {
      if (margc == 1) {
           prfmsg(HELPDICE);
@@ -289,8 +303,9 @@ dice_input(void)                   /* DICE ...                             */
      return(0);
 }
 
+/* Help about dice. */
 int
-dice_help(                         /* help about dice                      */
+dice_help(
 unsigned what,
 int arg,
 char *topic)
@@ -316,8 +331,9 @@ char *topic)
      return(0);
 }
 
+/* The hotel calls this. */
 int
-dice_hook(                         /* the hotel calls this                 */
+dice_hook(
 long event,
 int arg,
 char *text)
@@ -350,6 +366,7 @@ char *text)
      return(0);
 }
 
+/* Mark the end of the module routines. */
 void EXPORT
 dice_end_funcs(void)
 {

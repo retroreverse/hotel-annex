@@ -52,7 +52,7 @@ struct notes {                     /* a record of ANXUNOTE.DAT             */
      USHORT date;                  /*   when they were changed             */
      CHAR author[UIDSIZ];          /*   and by whom                        */
      CHAR spare[16];
-     CHAR text[TEXTSIZ];
+     CHAR text[TEXTSIZ]; /* Stored note text. */
      SHORT unused;
 };
 
@@ -62,11 +62,11 @@ struct work {                      /* the volatile data of a user          */
      CHAR userid[UIDSIZ];          /*   where a search or listing is       */
      SHORT since;                  /*   search: not changed before         */
      CHAR words[WORDSIZ];          /*   these must all be in the notes     */
-     CHAR *word[NWORDS];
-     SHORT nwords;
+     CHAR *word[NWORDS]; /* Pointers to the words in the current search. */
+     SHORT nwords; /* Number of words in the current search. */
      CHAR full;                    /*   show the notes?                    */
      CHAR file[FILSIZ];            /*   export and import                  */
-     LONG position;
+     LONG position; /* Current position in the import or export file. */
      struct notes notes;           /*   being edited or read from a file   */
      CHAR spare[256];
 };
@@ -108,9 +108,9 @@ SHORT import_from(CHAR *file);
 SHORT export_step(VOID);
 SHORT import_step(VOID);
 
-CHAR dllversion[]="[[[DLLVERSION=1.00]]]";
+CHAR dllversion[]="[[[DLLVERSION=1.00]]]"; /* Embedded DLL version marker. */
 ULONG anxproductid=ACTPRODID;      /* what the activation is for           */
-CHAR anxproduct[]=ACTPRODUCT;
+CHAR anxproduct[]=ACTPRODUCT; /* Product name exposed to the module loader. */
 
 struct module notes_module={       /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -132,11 +132,12 @@ INT notes_state;                   /* our module number                    */
 CHAR *look_command;                /* global commands: to read notes       */
 CHAR *add_command;                 /*   and to add one                     */
 HMCVFILE notes_mb;                 /* messages                             */
-DFAFILE *notes_dat;
+DFAFILE *notes_dat; /* Btrieve file holding user notes. */
 CHAR *editing;                     /* for every user: is in the editor?    */
 
+/* Used by ANXACT.C. */
 VOID
-scramble(                          /* used by ANXACT.C                     */
+scramble(
 ULONG *number)
 {
      *number=*number*ACTSTEP-ACTMINUS;
@@ -144,8 +145,9 @@ ULONG *number)
 
 ANXPRODVERSION("Annex User Notes",VERSION)
 
+/* Another module wants something. */
 INT EXPORT
-anxrequest__me(                    /* another module wants something       */
+anxrequest__me(
 INT what,
 VOID *answer)
 {
@@ -192,6 +194,7 @@ VOID *answer)
      }
 }
 
+/* Release the options allocated from the module's message catalog. */
 VOID
 free_options(VOID)
 {
@@ -199,8 +202,9 @@ free_options(VOID)
      galfree(add_command);
 }
 
+/* Read the options, at any time. */
 VOID EXPORT
-reload__anxunote(VOID)             /* read the options, at any time        */
+reload__anxunote(VOID)
 {
      static GBOOL loaded=FALSE;
 
@@ -222,8 +226,9 @@ reload__anxunote(VOID)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Start, also when loaded again. */
 SHORT EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 SHORT again)
 {
      if (!anxLoaderInit() && again) {
@@ -250,6 +255,7 @@ SHORT again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 VOID EXPORT
 init__anxunote(VOID)
 {
@@ -257,8 +263,9 @@ init__anxunote(VOID)
      anxreload__me(0);
 }
 
+/* Finish. */
 SHORT EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 SHORT forgood)
 {
      galfree(editing);
@@ -272,20 +279,23 @@ SHORT forgood)
      return(1);
 }
 
+/* Release the user-notes resources at host shutdown. */
 VOID
 notes_finish(VOID)
 {
      anxunload__me(0);
 }
 
+/* Clear the caller's note session on disconnect. */
 VOID
 notes_hangup(VOID)
 {
      editing[usrnum]=0;
 }
 
+/* Go on with something long. */
 VOID
-notes_status(VOID)                 /* go on with something long            */
+notes_status(VOID)
 {
      SHORT more;
 
@@ -322,19 +332,22 @@ notes_status(VOID)                 /* go on with something long            */
      }
 }
 
+/* The text variables. */
 VOID EXPORT
-text_vars(VOID)                    /* the text variables                   */
+text_vars(VOID)
 {
 }
 
+/* Return the configured notes command for text substitution. */
 CHAR *
 tv_command(VOID)
 {
      return(look_command);
 }
 
+/* Are there notes on the other user? */
 CHAR *
-tv_other(VOID)                     /* are there notes on the other user?   */
+tv_other(VOID)
 {
      SHORT any;
 
@@ -347,13 +360,15 @@ tv_other(VOID)                     /* are there notes on the other user?   */
      return(any ? "UNOTE" : "");
 }
 
+/* Mark the start of the user-notes database routines. */
 VOID EXPORT
 database_funcs(VOID)
 {
 }
 
+/* Read a record. */
 SHORT
-get_notes(                         /* read a record                        */
+get_notes(
 CHAR *name,
 INT which)                         /*   EXACT, ABOVE or below the name     */
 {
@@ -373,8 +388,9 @@ INT which)                         /*   EXACT, ABOVE or below the name     */
      return(rc);
 }
 
+/* Read the notes on a user whose name. */
 SHORT
-look_up(                           /* read the notes on a user whose name  */
+look_up(
 CHAR *name)                        /*   may be only the beginning          */
 {
      SHORT rc=0;
@@ -400,8 +416,9 @@ CHAR *name)                        /*   may be only the beginning          */
      return(rc);
 }
 
+/* Write a record, new or changed. */
 VOID
-save_notes(                        /* write a record, new or changed       */
+save_notes(
 struct notes *notes,
 CHAR *author)
 {
@@ -418,13 +435,15 @@ CHAR *author)
      dfaRstBlk();
 }
 
+/* Mark the start of the database lookup routines. */
 VOID EXPORT
 lookup_funcs(VOID)
 {
 }
 
+/* Start to list the users with notes. */
 SHORT
-directory_from(                    /* start to list the users with notes   */
+directory_from(
 CHAR *name)
 {
      if (usrptr->flags&INJOIP) {
@@ -446,8 +465,9 @@ CHAR *name)
      btuinj(usrnum,CYCLE);
 }
 
+/* List one: 0=there are no more. */
 SHORT
-directory_step(VOID)               /* list one: 0=there are no more        */
+directory_step(VOID)
 {
      if (!get_notes(wrk->userid,ABOVE)) {
           prfmsg(DIRTAIL);
@@ -461,8 +481,9 @@ directory_step(VOID)               /* list one: 0=there are no more        */
      return(1);
 }
 
+/* Ask what to search for, then begin. */
 SHORT
-search_question(VOID)              /* ask what to search for, then begin   */
+search_question(VOID)
 {
      INT prompts[3]={SRCHDAYS,SRCHWORD,SRCHFULL};
      INT i;
@@ -514,8 +535,9 @@ search_question(VOID)              /* ask what to search for, then begin   */
      return(search_question());
 }
 
+/* Look at one: 0=there are no more. */
 SHORT
-search_step(VOID)                  /* look at one: 0=there are no more     */
+search_step(VOID)
 {
      INT i;
 
@@ -553,8 +575,9 @@ search_step(VOID)                  /* look at one: 0=there are no more     */
      return(1);
 }
 
+/* Show the notes on a user. */
 SHORT
-look_at(                           /* show the notes on a user             */
+look_at(
 CHAR *name)
 {
      if (look_up(name)) {
@@ -565,8 +588,9 @@ CHAR *name)
      return(0);
 }
 
+/* Whose notes to look at. */
 SHORT
-look_question(                     /* whose notes to look at               */
+look_question(
 CHAR *name)
 {
      usrptr->substt=LOOKNAME;
@@ -584,8 +608,9 @@ CHAR *name)
      return(1);
 }
 
+/* Whose notes to delete. */
 SHORT
-nuke_question(                     /* whose notes to delete                */
+nuke_question(
 CHAR *name)
 {
      usrptr->substt=NUKENAME;
@@ -611,13 +636,15 @@ CHAR *name)
      return(1);
 }
 
+/* Mark the start of the global command routines. */
 VOID EXPORT
 global_funcs(VOID)
 {
 }
 
+/* The global command to read notes. */
 INT
-look_global(VOID)                  /* the global command to read notes     */
+look_global(VOID)
 {
      CHAR *name;
 
@@ -635,8 +662,9 @@ look_global(VOID)                  /* the global command to read notes     */
      return(1);
 }
 
+/* The global command to add a note. */
 INT
-add_global(VOID)                   /* the global command to add a note     */
+add_global(VOID)
 {
      CHAR *name;
      CHAR *text;
@@ -696,8 +724,9 @@ add_global(VOID)                   /* the global command to add a note     */
      return(1);
 }
 
+/* Global command handler. */
 INT
-notes_command(VOID)                /* global command handler               */
+notes_command(VOID)
 {
      INT rc;
 
@@ -723,11 +752,13 @@ notes_command(VOID)                /* global command handler               */
      return(rc);
 }
 
+/* Mark the start of the terminal input routines. */
 VOID EXPORT
 input_funcs(VOID)
 {
 }
 
+/* Display the user-notes menu and its available choices. */
 SHORT
 main_menu(VOID)
 {
@@ -749,8 +780,9 @@ main_menu(VOID)
      return(1);
 }
 
+/* Dispatch a Registry Gold terminal menu choice. */
 SHORT
-menu_choice(                       /* a choice of the menu: 0=exit         */
+menu_choice(
 INT letter)
 {
      switch (letter) {
@@ -829,8 +861,9 @@ INT letter)
      return(1);
 }
 
+/* Input of a user in the module. */
 SHORT
-notes_input(VOID)                  /* input of a user in the module        */
+notes_input(VOID)
 {
      static CHAR advert[]=
           "\x1b[0m\r\x1b[1;33mThank you for using \x1b[31mAnnex User Notes\x1b[33m!\r\r"
@@ -928,13 +961,15 @@ notes_input(VOID)                  /* input of a user in the module        */
      return(1);
 }
 
+/* Mark the start of the editor routines. */
 VOID EXPORT
 edit_funcs(VOID)
 {
 }
 
+/* Start the editor. */
 SHORT
-edit_notes(                        /* start the editor                     */
+edit_notes(
 CHAR *name)
 {
      CHAR userid[UIDSIZ];
@@ -952,8 +987,9 @@ CHAR *name)
      return(1);
 }
 
+/* Whose notes to edit. */
 SHORT
-edit_question(                     /* whose notes to edit                  */
+edit_question(
 CHAR *name)
 {
      INT rc;
@@ -988,8 +1024,9 @@ CHAR *name)
      return(edit_notes(found->userid));
 }
 
+/* Create notes on this user? */
 SHORT
-new_question(                      /* create notes on this user?           */
+new_question(
 CHAR *answer)
 {
      usrptr->substt=EDITNEW;
@@ -1004,8 +1041,9 @@ CHAR *answer)
      return(edit_notes(wrk->notes.userid));
 }
 
+/* The user leaves the editor. */
 SHORT
-edit_done(                         /* the user leaves the editor           */
+edit_done(
 SHORT aborted)
 {
      editing[usrnum]=0;
@@ -1020,13 +1058,15 @@ SHORT aborted)
      return(1);
 }
 
+/* Mark the start of the import and export routines. */
 VOID EXPORT
 export_funcs(VOID)
 {
 }
 
+/* Input while exporting or importing. */
 SHORT
-file_input(                        /* input while exporting or importing   */
+file_input(
 CHAR *text)
 {
      if (usrptr->flags&INJOIP) {
@@ -1043,8 +1083,9 @@ CHAR *text)
      return(1);
 }
 
+/* Start to write all notes to a file. */
 SHORT
-export_to(                         /* start to write all notes to a file   */
+export_to(
 CHAR *file)
 {
      rmvwht(file);
@@ -1063,8 +1104,9 @@ CHAR *file)
      return(1);
 }
 
+/* Write one: 0=there are no more. */
 SHORT
-export_step(VOID)                  /* write one: 0=there are no more       */
+export_step(VOID)
 {
      FILE *fp;
 
@@ -1091,8 +1133,9 @@ export_step(VOID)                  /* write one: 0=there are no more       */
      return(1);
 }
 
+/* Start to read notes from a file. */
 SHORT
-import_from(                       /* start to read notes from a file      */
+import_from(
 CHAR *file)
 {
      rmvwht(file);
@@ -1111,8 +1154,9 @@ CHAR *file)
      return(1);
 }
 
+/* Read a line: 0=there are no more. */
 SHORT
-import_step(VOID)                  /* read a line: 0=there are no more     */
+import_step(VOID)
 {
      FILE *fp;
      CHAR *cp;
@@ -1162,6 +1206,7 @@ import_step(VOID)                  /* read a line: 0=there are no more     */
      return(1);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

@@ -96,9 +96,9 @@ void hotel_finish(void);
 void hotel_status(void);
 int hotel_input(void);
 
-char dllversion[]="[[[DLLVERSION=1.09]]]";
+char dllversion[]="[[[DLLVERSION=1.09]]]"; /* Embedded DLL version marker. */
 unsigned long anxproductid=ACTPRODID;      /* what the activation is for           */
-char anxproduct[]=ACTPRODUCT;
+char anxproduct[]=ACTPRODUCT; /* Product name exposed to the module loader. */
 
 struct module hotel_module={       /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -117,12 +117,12 @@ struct info *infos=NULL;           /* every room in memory                 */
 long *findmask=NULL;               /* users that HotelFindUsers() may find */
 char region_key[]="  region=%05d"; /* key of a region in ANXHUSER.DAT      */
 char off_on[2][4]={"OFF","ON"};
-char dirnames[NEXIT][10]={
+char dirnames[NEXIT][10]={ /* Full names indexed by exit direction. */
      "north","northeast","east","southeast","south",
      "southwest","west","northwest","up","down"
 };
-char dirshort[NEXIT][3]={"n","ne","e","se","s","sw","w","nw","u","d"};
-char nowhere[]="";
+char dirshort[NEXIT][3]={"n","ne","e","se","s","sw","w","nw","u","d"}; /* Abbreviations indexed by exit direction. */
+char nowhere[]=""; /* Fallback name for a location outside the Hotel. */
 int random_number=100;             /* for the names in dark rooms          */
 char spinner[4][16]={              /* shown while the directory works      */
      "\x1b[0;31m\xDD\x1b[1D","\x1b[0;33m\xDF\x1b[1D",
@@ -132,7 +132,7 @@ char spinner[4][16]={              /* shown while the directory works      */
 int all_rights=MAYENTER|MAYCONN|MAYGIVE|MAYINVITE|MAYLOCK|MAYDESC|MAYKNOCK|HASKEY;
 int prompt=FALSE;                  /* show the prompt after the command    */
 int hooks_told=FALSE;              /* was HOTLOAD with no room sent?       */
-char export_name[]="anxhtlrm.txt";
+char export_name[]="anxhtlrm.txt"; /* Path buffer shared by room import and export. */
 FILE *export_file=NULL;            /* for EXPORT and IMPORT                */
 int import_over=FALSE;             /* IMPORT /OVER                         */
 
@@ -141,22 +141,22 @@ FILE *hotel_mb;                    /* messages                             */
 BTVFILE *room_db;                  /* data bases: rooms                    */
 BTVFILE *user_db;                  /*   users, descriptions, news, regions */
 BTVFILE *env_db;                   /*   "environment": notes by key        */
-int input_length;
-int screen_pause;
+int input_length; /* Configured maximum length of Hotel input. */
+int screen_pause; /* Screen pause option used for Hotel output. */
 char *key_textvar;                 /* text variables, files in long        */
 char *key_textfile;                /*   descriptions                       */
 char *key_seeinv;                  /* see invisible users                  */
 int reflow_column;                 /* width of descriptions, 0=as they are */
 void *rooms;                       /* the rooms in memory                  */
 void *options;                     /* every user                           */
-struct guest *guests;
-struct region *regions;
+struct guest *guests; /* Per-channel Hotel guest state. */
+struct region *regions; /* Region definitions loaded from the Hotel database. */
 struct room *room;                 /* current user: room                   */
-struct info *info;
-struct guest *guest;
-struct options *opts;
+struct info *info; /* In-memory metadata for the current room. */
+struct guest *guest; /* Hotel state of the channel currently selected. */
+struct options *opts; /* Saved options for the channel currently selected. */
 struct room *known;                /* what room_name() found               */
-long all_users[NMASK];
+long all_users[NMASK]; /* Mask covering the channels available to the Hotel. */
 long findusers[NMASK];             /* findmask is usually this             */
 int find_all;                      /* found: EVERYONE, ALLBUT              */
 long found[NMASK];                 /* users found                          */
@@ -165,69 +165,72 @@ int nmask;                         /* numbers in a mask that are needed    */
 long ascii_ok[8];                  /* codes that "[nnn]" may make          */
 int masque_check;                  /* may no masquerade name be a user-id? */
 char *global_types;                /* types of all rooms                   */
-int max_rooms;
-int max_regions;
+int max_rooms; /* Configured capacity of the Hotel room table. */
+int max_regions; /* Configured capacity of the Hotel region table. */
 int knock_wait;                    /* seconds between knocks               */
 int inout_wait;                    /*   leaving the hotel                  */
 int credit_rate;
-int talk_color;
+int talk_color; /* Default color for room conversation. */
 int talk_own;                      /* Original: isn't used                 */
 int scream_wait;                   /* before one can come back             */
 int news_days;                     /* how long news are kept               */
 int color_messages;                /* color codes in enter/exit messages   */
 char *key_colormsg;
-int global_cmds;
-int global_colors;
+int global_cmds; /* Whether Hotel commands work outside the module. */
+int global_colors; /* Whether Hotel color commands are available globally. */
 char *glo_scan;                    /* the global commands                  */
 char *glo_page;
 char *glo_help;
 char *glo_color;
 int lock_private;                  /* Original: never set                  */
-char *key_access;
-char *key_manager;
+char *key_access; /* Key required to enter the Hotel. */
+char *key_manager; /* Key required for Hotel manager access. */
 char *key_look;                    /* look into locked rooms               */
-char *key_staff;
-char *key_banish;
-char *key_capture;
-char *key_mscan;
-char *key_pasystem;
-char *key_news;
+char *key_staff; /* Key identifying Hotel staff accounts. */
+char *key_banish; /* Key required to use the banish command. */
+char *key_capture; /* Key required to use the capture command. */
+char *key_mscan; /* Key required to use the manager scan. */
+char *key_pasystem; /* Key required to use the public address system. */
+char *key_news; /* Access key for the newsflash command. */
 char *key_glocolor;
 char *key_colorown;
 char *key_gloscan;
 char *key_glopage;
 char *key_glohelp;
-char *key_yell;
+char *key_yell; /* Key required to yell across rooms. */
 char *private_name;                /* "%s's room"                          */
-char talk_prefix;
-char direct_prefix;
-char whisper_prefix;
-char *hotel_name;
-char *hotel_name2;
-char *news_file;
+char talk_prefix; /* Text prepended to room conversation. */
+char direct_prefix; /* Prefix for speech addressed to selected guests. */
+char whisper_prefix; /* Prefix used for private whispers. */
+char *hotel_name; /* Primary display name of the Hotel. */
+char *hotel_name2; /* Alternate display name of the Hotel. */
+char *news_file; /* File used by the newsflash editor. */
 int sleep_secs;                    /* "scan" shows who does nothing        */
-char *unknown_room;
-char *main_room;
-int mask_size;
+char *unknown_room; /* Fallback text for a room the user cannot identify. */
+char *main_room; /* Configured main room for entering the Hotel. */
+int mask_size; /* Storage size of a Hotel channel mask. */
 int last_seen;                     /* what count_in_room() found last      */
 unsigned start_time;               /* when the BBS was started             */
 unsigned start_date;
 struct room *import_room;          /* room that is imported                */
 
+/* The activation number goes in here. */
 void
-scramble(                          /* the activation number goes in here   */
+scramble(
 unsigned long *number)
 {
      *number=*number+ACTPLUS;
 }
 
+/* Mark the start of the Hotel room routines. */
 void EXPORT
 hotel_room_funcs(void)
 {
 }
 
+/* ANSI sequence of a color 1-15. */
 char *
-color_code(                        /* ANSI sequence of a color 1-15        */
+color_code(
 int color)
 {
      static char bright[]="\x1b[0;1;37m";
@@ -245,8 +248,9 @@ int color)
      return(dark);
 }
 
+/* How many others are there? */
 int
-count_in_room(                     /* how many others are there?           */
+count_in_room(
 int chan,
 struct room *rm)
 {
@@ -270,17 +274,18 @@ struct room *rm)
      return(n);
 }
 
+/* What the user sees. */
 void
-show_room(                         /* what the user sees                   */
+show_room(
 int index,                         /*   -1=the current one                 */
 int how)                           /*   0=has come in, 1=looks, -1=short   */
 {
-     struct room *rm=(index < 0 ? room : ROOM(index));
-     struct info *inf=(index < 0 ? info : &infos[index]);
+     struct room *rm=(index < 0 ? room : ROOM(index)); /* Room whose details will be displayed. */
+     struct info *inf=(index < 0 ? info : &infos[index]); /* In-memory metadata for the displayed room. */
      int seen=-1;
      int first=-1;
      int last;
-     int here=(guests[usrnum].room == rm->number);
+     int here=(guests[usrnum].room == rm->number); /* Whether the viewer is standing in the displayed room. */
      int flags;
      int i;
      int n;
@@ -411,8 +416,9 @@ int how)                           /*   0=has come in, 1=looks, -1=short   */
      return(1);
 }
 
+/* Name of a room; "known" is the room. */
 char *
-room_name(                         /* name of a room; "known" is the room  */
+room_name(
 int number,                        /*   NULL=there is none                 */
 int tell)
 {
@@ -445,8 +451,9 @@ int tell)
      return(NULL);
 }
 
+/* Only digits? */
 int
-is_number(                         /* only digits?                         */
+is_number(
 char *text)
 {
      if (text == NULL) {
@@ -460,8 +467,9 @@ char *text)
      return(1);
 }
 
+/* Number of a room by name or number. */
 int
-room_number(                       /* number of a room by name or number   */
+room_number(
 char *name,                        /*   "*"=private room of the user       */
 int tell)                          /*   0=there is none                    */
 {
@@ -512,8 +520,9 @@ int tell)                          /*   0=there is none                    */
      return(0);
 }
 
+/* Find place in memory for a room. */
 int
-free_room(void)                    /* find place in memory for a room      */
+free_room(void)
 {
      int i;
      struct user *up;
@@ -545,8 +554,9 @@ free_room(void)                    /* find place in memory for a room      */
      return(-1);
 }
 
+/* Read a room, returns its index. */
 int
-load_room(                         /* read a room, returns its index       */
+load_room(
 char *name,                        /*   -1=no place, -2=there is none      */
 int number)                        /*   if there is no name                */
 {
@@ -610,13 +620,15 @@ int number)                        /*   if there is no name                */
      return(n);
 }
 
+/* Mark the start of the Hotel room creation routines. */
 void EXPORT
 hotel_newroom_funcs(void)
 {
 }
 
+/* Remove a room and update its connections when deletion is permitted. */
 int
-delete_room(                       /* 0=not possible                       */
+delete_room(
 struct room *rm)
 {
      static char key[60];
@@ -672,6 +684,8 @@ struct room *rm)
      return(1);
 }
 
+/* Persist a Hotel room and optionally recheck whether its occupants may
+ * remain. */
 void
 save_room(
 struct room *rm,
@@ -703,8 +717,9 @@ int check)                         /*   may the users there still be there? */
      }
 }
 
+/* What a new room is like. */
 void
-default_room(                      /* what a new room is like              */
+default_room(
 struct room *rm,
 int private)
 {
@@ -731,8 +746,9 @@ int private)
      rstmbk();
 }
 
+/* The first room. */
 int
-new_lobby(void)                    /* the first room                       */
+new_lobby(void)
 {
      struct room *rm;
 
@@ -753,8 +769,9 @@ new_lobby(void)                    /* the first room                       */
      return(rm->number);
 }
 
+/* A private room for a user, 0=no. */
 int
-new_private(                       /* a private room for a user, 0=no      */
+new_private(
 char *userid)
 {
      struct room *rm=&((struct roomrec *)vdaptr)->room;
@@ -805,11 +822,13 @@ char *userid)
      return(rm->number);
 }
 
+/* Mark the start of the Hotel region routines. */
 void EXPORT
 hotel_region_funcs(void)
 {
 }
 
+/* Load the Hotel's region table from its database. */
 void
 load_regions(void)
 {
@@ -840,8 +859,9 @@ load_regions(void)
      } while (agtbtv(vdatmp,vdatmp,0));
 }
 
+/* Find its region and add-ons. */
 void
-init_room(                         /* find its region and add-ons          */
+init_room(
 int index)                         /*   -1=all rooms                       */
 {
      struct room *rm;
@@ -878,8 +898,9 @@ hotel_cmd1_funcs(void)
 {
 }
 
+/* Check whether the guest can leave and process the departure. */
 int
-leave_hotel(void)                  /* 0=not allowed                        */
+leave_hotel(void)
 {
      if (guest->captured) {
           prfmsg(CAPTNOES);
@@ -898,6 +919,7 @@ leave_hotel(void)                  /* 0=not allowed                        */
      return(1);
 }
 
+/* Move the caller through a directional exit from the current room. */
 int
 go_direction(
 int direction)
@@ -916,8 +938,9 @@ int direction)
      return(1);
 }
 
+/* Go to the room of another user. */
 int
-cmd_join(                          /* go to the room of another user       */
+cmd_join(
 char *name)
 {
      HotelSetFindMask(NULL,0,0);
@@ -950,8 +973,9 @@ char *name)
      return(1);
 }
 
+/* Who is where? */
 int
-cmd_scan(void)                     /* who is where?                        */
+cmd_scan(void)
 {
      struct room *rm;
      int number;
@@ -1042,8 +1066,9 @@ cmd_scan(void)                     /* who is where?                        */
      return(1);
 }
 
+/* Everything, for staff. */
 int
-cmd_mscan(void)                    /* everything, for staff                */
+cmd_mscan(void)
 {
      struct room *rm;
      struct region *region;
@@ -1106,6 +1131,7 @@ cmd_mscan(void)                    /* everything, for staff                */
      return(1);
 }
 
+/* List the room keys available to the caller. */
 int
 cmd_showkeys(void)
 {
@@ -1134,8 +1160,9 @@ cmd_showkeys(void)
      return(1);
 }
 
+/* What only some users in the room hear. */
 void
-cmd_whisper(                       /* what only some users in the room hear */
+cmd_whisper(
 char *text)
 {
      char *whole;
@@ -1207,8 +1234,9 @@ char *text)
      }
 }
 
+/* Say something to some users. */
 void
-cmd_direct(                        /* say something to some users          */
+cmd_direct(
 char *text)
 {
      char *whole;
@@ -1279,8 +1307,9 @@ char *text)
      }
 }
 
+/* Don't hear a user, or again. */
 int
-cmd_forget(                        /* don't hear a user, or again          */
+cmd_forget(
 char *name,
 int forget)
 {
@@ -1304,6 +1333,7 @@ int forget)
      return(1);
 }
 
+/* Grant or withdraw a user's invitation to the current room. */
 void
 cmd_invite(
 char *name,
@@ -1355,8 +1385,9 @@ int invite)                        /*   0=no longer                        */
      }
 }
 
+/* Short description of the room. */
 int
-cmd_describe(                      /* short description of the room        */
+cmd_describe(
 char *text)
 {
      if (!(guest->flags&MAYDESC)) {
@@ -1375,8 +1406,9 @@ char *text)
      return(1);
 }
 
+/* Edit the long one. */
 int
-cmd_longdesc(void)                 /* edit the long one                    */
+cmd_longdesc(void)
 {
      if (!(guest->flags&MAYDESC)) {
           prfmsg(CMDDENY);
@@ -1400,6 +1432,7 @@ cmd_longdesc(void)                 /* edit the long one                    */
      return(1);
 }
 
+/* Remove the room's stored long description. */
 int
 clear_longdesc(void)
 {
@@ -1419,6 +1452,7 @@ clear_longdesc(void)
      return(1);
 }
 
+/* Handle a request to move directly to a named or numbered room. */
 void
 cmd_goto(
 char *name)
@@ -1439,6 +1473,7 @@ char *name)
      }
 }
 
+/* Give or take a user's key to the current room. */
 int
 cmd_givekey(
 char *name,
@@ -1512,6 +1547,7 @@ int give)                          /*   0=take it                          */
      return(1);
 }
 
+/* Create a new shared Hotel room. */
 void
 cmd_newroom(void)
 {
@@ -1561,8 +1597,9 @@ cmd_newroom(void)
      prfmsg(RMCREATD);
 }
 
+/* New private room for a user. */
 int
-cmd_newproom(                      /* new private room for a user          */
+cmd_newproom(
 char *userid)
 {
      int i;
@@ -1601,13 +1638,14 @@ char *userid)
      return(1);
 }
 
+/* Connect an exit from the current room to the requested destination. */
 int
-cmd_connect(                       /* "connect north lobby"                */
+cmd_connect(
 int connect)                       /*   0=disconnect                       */
 {
-     struct room *rm;
+     struct room *rm; /* Room resolved as the target of the connection. */
      char *name;
-     int exit;
+     int exit; /* Direction whose connection will change. */
      int i;
 
      if (!(guest->flags&MAYCONN)) {
@@ -1654,8 +1692,9 @@ int connect)                       /*   0=disconnect                       */
      return(1);
 }
 
+/* Next room of the directory. */
 int
-dir_cycle(                         /* next room of the directory           */
+dir_cycle(
 int stop)
 {
      struct room *rm;
@@ -1718,8 +1757,9 @@ int stop)
      return(0);
 }
 
+/* List the rooms: "dir 100", "dir s",. */
 int
-cmd_dir(                           /* list the rooms: "dir 100", "dir s",  */
+cmd_dir(
 int all)                           /*   "dir keys"; also closed ones       */
 {
      char *cp;
@@ -1764,6 +1804,7 @@ int all)                           /*   "dir keys"; also closed ones       */
      return(1);
 }
 
+/* Open the editor for the current Hotel room. */
 int
 cmd_roomedit(void)
 {
@@ -1772,6 +1813,7 @@ cmd_roomedit(void)
      return(1);
 }
 
+/* Dispatch the Hotel editing command. */
 int
 cmd_edit(void)
 {
@@ -1780,11 +1822,13 @@ cmd_edit(void)
      return(1);
 }
 
+/* Restrict a named user's access to the current room for a specified
+ * time. */
 int
-cmd_banish(void)                   /* "banish 3600 joe"                    */
+cmd_banish(void)
 {
      char *name;
-     long secs;
+     long secs; /* Requested duration of the ban in seconds. */
      int seen;
 
      secs=atol(margv[1]);
@@ -1819,6 +1863,7 @@ cmd_banish(void)                   /* "banish 3600 joe"                    */
      return(1);
 }
 
+/* Restore a user's access to the current room. */
 int
 cmd_unbanish(void)
 {
@@ -1847,6 +1892,7 @@ cmd_unbanish(void)
      return(1);
 }
 
+/* Handle the command to remove a Hotel room. */
 void
 cmd_destroy(
 char *name)
@@ -1861,8 +1907,9 @@ char *name)
      }
 }
 
+/* Write the next room to the file. */
 int
-export_cycle(                      /* write the next room to the file      */
+export_cycle(
 int stop)
 {
      struct room *rm;
@@ -1947,8 +1994,9 @@ int stop)
      return(0);
 }
 
+/* Write all rooms to a text file. */
 int
-cmd_export(void)                   /* write all rooms to a text file       */
+cmd_export(void)
 {
      char *name;
 
@@ -1976,8 +2024,9 @@ cmd_export(void)                   /* write all rooms to a text file       */
      return(1);
 }
 
+/* Read the next room from the file. */
 int
-import_cycle(                      /* read the next room from the file     */
+import_cycle(
 int stop)
 {
      struct room *rm=NULL;
@@ -2150,8 +2199,9 @@ int stop)
      return(0);
 }
 
+/* Start importing room definitions from a file. */
 int
-cmd_import(void)                   /* "import /over file"                  */
+cmd_import(void)
 {
      char *name;
 
@@ -2184,8 +2234,9 @@ cmd_import(void)                   /* "import /over file"                  */
      return(1);
 }
 
+/* Find a visible guest and show their description. */
 int
-look_user(                         /* 0=there is none                      */
+look_user(
 char *name)
 {
      char *cp;
@@ -2212,8 +2263,9 @@ char *name)
      return(1);
 }
 
+/* At a user, into a room or direction. */
 int
-cmd_look(void)                     /* at a user, into a room or direction  */
+cmd_look(void)
 {
      struct room *rm;
      char *name;
@@ -2275,8 +2327,9 @@ cmd_look(void)                     /* at a user, into a room or direction  */
      return(1);
 }
 
+/* Set or report the caller's Hotel manager mode. */
 int
-cmd_manager(void)                  /* "manager on"                         */
+cmd_manager(void)
 {
      if (margc != 1) {
           if (sameas(margv[1],"on")) {
@@ -2297,8 +2350,9 @@ cmd_manager(void)                  /* "manager on"                         */
      return(1);
 }
 
+/* Drives the other sex out of the room. */
 int
-cmd_scream(void)                   /* drives the other sex out of the room */
+cmd_scream(void)
 {
      char sex;
 
@@ -2341,8 +2395,9 @@ cmd_scream(void)                   /* drives the other sex out of the room */
      return(1);
 }
 
+/* Types of the room. */
 int
-cmd_types(                         /* types of the room                    */
+cmd_types(
 int add)                           /*   0=remove                           */
 {
      int i;
@@ -2374,6 +2429,7 @@ int add)                           /*   0=remove                           */
      return(1);
 }
 
+/* List the room types registered with the Hotel. */
 int
 cmd_showtypes(void)
 {
@@ -2382,6 +2438,7 @@ cmd_showtypes(void)
      return(1);
 }
 
+/* List the games available through Hotel add-ons. */
 int
 cmd_games(void)
 {
@@ -2397,6 +2454,7 @@ cmd_games(void)
      return(1);
 }
 
+/* Toggle the current room's deadbolt and announce the change. */
 int
 cmd_deadbolt(void)
 {
@@ -2423,13 +2481,16 @@ cmd_deadbolt(void)
      return(1);
 }
 
+/* Mark the start of the second group of Hotel command handlers
+ * routines. */
 void EXPORT
 hotel_cmd2_funcs(void)
 {
 }
 
+/* Set the current room's knock policy or knock at another room. */
 int
-cmd_knock(                         /* "knock on", "knock off", "knock 12"  */
+cmd_knock(
 char *where)
 {
      int i;
@@ -2488,8 +2549,9 @@ char *where)
      return(1);
 }
 
+/* Expand and run a caller's saved Hotel command macro. */
 int
-do_macro(void)                     /* "/m1" to "/m8": what the user wrote  */
+do_macro(void)
 {                                  /*   there, "/1" is replaced            */
      static int in_macro=FALSE;
      int number=margv[0][2]-'1';
@@ -2548,8 +2610,9 @@ do_macro(void)                     /* "/m1" to "/m8": what the user wrote  */
      return(rc);
 }
 
+/* Bring a user here and keep them. */
 int
-cmd_capture(                       /* bring a user here and keep them      */
+cmd_capture(
 int capture)                       /*   0=let them go                      */
 {
      char *name;
@@ -2594,8 +2657,9 @@ int capture)                       /*   0=let them go                      */
      return(1);
 }
 
+/* And "public". */
 int
-cmd_private(void)                  /* and "public"                         */
+cmd_private(void)
 {
      if (!sameas(usaptr->userid,room->owner)) {
           prfmsg(PUBLNOWN);
@@ -2613,8 +2677,9 @@ cmd_private(void)                  /* and "public"                         */
      return(1);
 }
 
+/* For everybody in the hotel. */
 int
-cmd_pasystem(void)                 /* for everybody in the hotel           */
+cmd_pasystem(void)
 {
      char *text;
 
@@ -2626,8 +2691,9 @@ cmd_pasystem(void)                 /* for everybody in the hotel           */
      return(1);
 }
 
+/* For everybody in the region. */
 int
-cmd_yell(void)                     /* for everybody in the region          */
+cmd_yell(void)
 {
      char *text;
 
@@ -2643,8 +2709,9 @@ cmd_yell(void)                     /* for everybody in the region          */
      return(1);
 }
 
+/* New owner; also gets the answers of. */
 int
-cmd_chown(void)                    /* new owner; also gets the answers of  */
+cmd_chown(void)
 {                                  /*   hdluid()'s questions               */
      char *name;
      char *userid;
@@ -2684,8 +2751,9 @@ cmd_chown(void)                    /* new owner; also gets the answers of  */
      return(1);
 }
 
+/* What isn't a command. */
 int
-talk(void)                         /* what isn't a command                 */
+talk(void)
 {
      char *text;
 
@@ -2706,8 +2774,9 @@ talk(void)                         /* what isn't a command                 */
      return(1);
 }
 
+/* Set the caller's paging preference or send a page to another user. */
 int
-cmd_page(                          /* "page on", "page off", "page joe:hi" */
+cmd_page(
 char *text)
 {
      int busy=TRUE;
@@ -2770,8 +2839,9 @@ char *text)
      return(1);
 }
 
+/* Dispatch the newsflash command to its browsing or editing operation. */
 int
-cmd_newsflash(void)                /* "newsflash", "newsflash list"...     */
+cmd_newsflash(void)
 {
      int i;
      int last;
@@ -2869,8 +2939,9 @@ cmd_newsflash(void)                /* "newsflash", "newsflash list"...     */
      return(1);
 }
 
+/* The exits of this room. */
 int
-cmd_map(void)                      /* the exits of this room               */
+cmd_map(void)
 {
      int may;
      struct room *rm;
@@ -2929,8 +3000,9 @@ cmd_map(void)                      /* the exits of this room               */
      return(1);
 }
 
+/* List, delete, new, edit. */
 int
-cmd_region(void)                   /* list, delete, new, edit              */
+cmd_region(void)
 {
      struct region *region;
      int number;
@@ -2989,6 +3061,7 @@ cmd_region(void)                   /* list, delete, new, edit              */
      return(1);
 }
 
+/* Validate and save a new name for the current room. */
 int
 cmd_rename(void)
 {
@@ -3016,8 +3089,9 @@ cmd_rename(void)
      return(1);
 }
 
+/* This is the user's private room. */
 int
-cmd_setstar(void)                  /* this is the user's private room      */
+cmd_setstar(void)
 {
      opts->starroom=guest->room;
      save_options(usrnum);
@@ -3031,8 +3105,9 @@ cmd_setstar(void)                  /* this is the user's private room      */
           return(1);                    \
      }
 
+/* Print help for the requested Hotel topic if it is recognized. */
 int
-help_topic(                        /* 0=there is no such topic             */
+help_topic(
 char *topic)
 {
      HELPON("?",HELPHELP);
@@ -3212,8 +3287,9 @@ char *topic)
           return(1);                    \
      }
 
+/* What a user in a room typed. */
 int
-command(void)                      /* what a user in a room typed          */
+command(void)
 {                                  /*   0=leaves the hotel                 */
      char *cp;
      int direction;
@@ -3580,8 +3656,9 @@ command(void)                      /* what a user in a room typed          */
      return(1);
 }
 
+/* What module is this? */
 int EXPORT
-anxversion__me(                    /* what module is this?                 */
+anxversion__me(
 struct anxversion *answer)
 {
      if (answer == NULL) {
@@ -3602,8 +3679,9 @@ struct anxversion *answer)
      return(1);
 }
 
+/* Another module wants something. */
 int EXPORT
-anxrequest__me(                    /* another module wants something       */
+anxrequest__me(
 int what,
 void *answer)
 {
@@ -3631,8 +3709,9 @@ void *answer)
      }
 }
 
+/* Read the options (again). */
 void EXPORT
-reload__anxhotel(void)             /* read the options (again)             */
+reload__anxhotel(void)
 {
      static int loaded=FALSE;
      char *cp;
@@ -3756,8 +3835,9 @@ reload__anxhotel(void)             /* read the options (again)             */
      rstmbk();
 }
 
+/* Initialize this module. */
 void EXPORT
-init__anxhotel(void)               /* initialize this module               */
+init__anxhotel(void)
 {
      static char demo[]="(only users with MASTER key can enter)";
      int i;
@@ -3831,8 +3911,9 @@ init__anxhotel(void)               /* initialize this module               */
             global_cmds ? "ON" : "OFF",global_cmds && global_colors ? "ON" : "OFF");
 }
 
+/* User logon supplemental routine. */
 int
-hotel_logon(void)                  /* user logon supplemental routine      */
+hotel_logon(void)
 {
      static int lobby=FALSE;       /*   was it looked for?                 */
      int colors;
@@ -3883,14 +3964,16 @@ hotel_logon(void)                  /* user logon supplemental routine      */
      return(0);
 }
 
+/* User logoff supplemental routine. */
 int
-hotel_logoff(void)                 /* user logoff supplemental routine     */
+hotel_logoff(void)
 {
      return(0);
 }
 
+/* Hangup (lost carrier) routine. */
 void
-hotel_hangup(void)                 /* hangup (lost carrier) routine        */
+hotel_hangup(void)
 {
      struct guest *other;
      int i;
@@ -3925,8 +4008,9 @@ hotel_hangup(void)                 /* hangup (lost carrier) routine        */
      }
 }
 
+/* Finish-up (sys shutdown) routine. */
 void
-hotel_finish(void)                 /* finish-up (sys shutdown) routine     */
+hotel_finish(void)
 {
      clsmsg(hotel_mb);
      clsbtv(room_db);
@@ -3934,8 +4018,9 @@ hotel_finish(void)                 /* finish-up (sys shutdown) routine     */
      clsbtv(env_db);
 }
 
+/* Delete-account routine. */
 void
-hotel_delete(                      /* delete-account routine               */
+hotel_delete(
 char *userid)
 {
      setbtv(user_db);
@@ -3955,8 +4040,9 @@ char *userid)
      rstbtv();
 }
 
+/* Status-input routine: runs the. */
 void
-hotel_status(void)                 /* status-input routine: runs the       */
+hotel_status(void)
 {                                  /*   function of HotelCaptureCycles()   */
      if (status == CYCLE && guests[usrnum].cycle != NULL) {
           if (btuoba(usrnum) < 500 || (*guests[usrnum].cycle)(0)) {
@@ -3971,8 +4057,9 @@ hotel_status(void)                 /* status-input routine: runs the       */
      }
 }
 
+/* Our variables for this user. */
 void
-switch_user(                       /* our variables for this user          */
+switch_user(
 int chan)
 {
      if (chan < 0 || chan > nterms) {
@@ -4003,8 +4090,9 @@ int chan)
      }
 }
 
+/* Page othusn: 0=can't. */
 int
-page_user(                         /* page othusn: 0=can't                 */
+page_user(
 int client)                        /*   may a Worldgroup client show it?   */
 {
      char *text;
@@ -4023,13 +4111,15 @@ int client)                        /*   may a Worldgroup client show it?   */
      return(rc);
 }
 
+/* Mark the start of the global command routines. */
 void EXPORT
 hotel_global_funcs(void)
 {
 }
 
+/* Outside of the hotel, too. */
 int
-global_command(void)               /* outside of the hotel, too            */
+global_command(void)
 {
      char *cp;
 
@@ -4127,8 +4217,9 @@ hotel_text_vars(void)
 {
 }
 
+/* Color of what they say. */
 char *
-var_ucolor(void)                   /* color of what they say               */
+var_ucolor(void)
 {
      int color;
 
@@ -4136,6 +4227,7 @@ var_ucolor(void)                   /* color of what they say               */
      return(color_code(color != 0 ? color : talk_color));
 }
 
+/* Return the other user's ANSI talk color using the default as needed. */
 char *
 var_ocolor(void)
 {
@@ -4145,8 +4237,9 @@ var_ocolor(void)
      return(color_code(color != 0 ? color : talk_color));
 }
 
+/* Name in masquerade rooms. */
 char *
-var_umasque(void)                  /* name in masquerade rooms             */
+var_umasque(void)
 {
      char *name;
 
@@ -4154,6 +4247,8 @@ var_umasque(void)                  /* name in masquerade rooms             */
      return(*name != '\0' ? name : usaptr->userid);
 }
 
+/* Return the other user's masquerade name, falling back to their user
+ * ID. */
 char *
 var_omasque(void)
 {
@@ -4163,30 +4258,35 @@ var_omasque(void)
      return(*name != '\0' ? name : uacoff(othusn)->userid);
 }
 
+/* In dark rooms. */
 char *
-var_unumber(void)                  /* in dark rooms                        */
+var_unumber(void)
 {
      return(l2as(guests[usrnum].number));
 }
 
+/* Format the anonymous number assigned to the other guest. */
 char *
 var_onumber(void)
 {
      return(l2as(guests[othusn].number));
 }
 
+/* What they look like. */
 char *
-var_udesc(void)                    /* what they look like                  */
+var_udesc(void)
 {
      return(OPTIONS(usrnum)->desc);
 }
 
+/* Return the other user's configured description. */
 char *
 var_odesc(void)
 {
      return(OPTIONS(othusn)->desc);
 }
 
+/* Return the current guest's region name. */
 char *
 var_uregion(void)
 {
@@ -4199,6 +4299,7 @@ var_uregion(void)
      return(regions[index].name);
 }
 
+/* Return the name of the other guest's region. */
 char *
 var_oregion(void)
 {
@@ -4211,6 +4312,7 @@ var_oregion(void)
      return(regions[index].name);
 }
 
+/* Format the current guest's room number subject to region visibility. */
 char *
 var_uroomno(void)
 {
@@ -4229,6 +4331,7 @@ var_uroomno(void)
      return(l2as(guests[usrnum].room));
 }
 
+/* Format the other guest's room number subject to region visibility. */
 char *
 var_oroomno(void)
 {
@@ -4247,6 +4350,7 @@ var_oroomno(void)
      return(l2as(guests[othusn].room));
 }
 
+/* Return the current guest's room name subject to region visibility. */
 char *
 var_uroom(void)
 {
@@ -4265,6 +4369,7 @@ var_uroom(void)
      return(guests[usrnum].rm->name);
 }
 
+/* Return the other guest's room name subject to region visibility. */
 char *
 var_oroom(void)
 {
@@ -4283,62 +4388,72 @@ var_oroom(void)
      return(guests[othusn].rm->name);
 }
 
+/* Return the primary name configured for the Hotel. */
 char *
 var_hotel(void)
 {
      return(hotel_name);
 }
 
+/* Return the alternate name configured for the Hotel. */
 char *
 var_hotel2(void)
 {
      return(hotel_name2);
 }
 
+/* The last users found. */
 char *
-var_toname(void)                   /* the last users found                 */
+var_toname(void)
 {
      return(HotelUserPronoun(-1,0,0,-1));
 }
 
+/* Return a subject pronoun for the last recipients found. */
 char *
 var_tohe(void)
 {
      return(HotelUserPronoun(-1,0,0,0));
 }
 
+/* Return an object pronoun for the last recipients found. */
 char *
 var_tohim(void)
 {
      return(HotelUserPronoun(-1,0,1,0));
 }
 
+/* Return a possessive pronoun for the last recipients found. */
 char *
 var_tohis(void)
 {
      return(HotelUserPronoun(-1,0,2,0));
 }
 
+/* Return the sender's subject pronoun. */
 char *
 var_fromhe(void)
 {
      return(HotelUserPronoun(usrnum,2,0,0));
 }
 
+/* Return the sender's object pronoun. */
 char *
 var_fromhim(void)
 {
      return(HotelUserPronoun(usrnum,2,1,0));
 }
 
+/* Return the sender's possessive pronoun. */
 char *
 var_fromhis(void)
 {
      return(HotelUserPronoun(usrnum,2,2,0));
 }
 
+/* How many there are. */
 char *
-var_rooms(void)                    /* how many there are                   */
+var_rooms(void)
 {
      static char number[16];
 
@@ -4348,8 +4463,9 @@ var_rooms(void)                    /* how many there are                   */
      return(number);
 }
 
+/* Since the hotel was opened. */
 char *
-var_visitors(void)                 /* since the hotel was opened           */
+var_visitors(void)
 {
      static char number[16];
 
@@ -4366,6 +4482,7 @@ hotel_user_funcs(void)
 {
 }
 
+/* Insert or update persistent Hotel settings for a user. */
 void
 save_options(
 int chan)
@@ -4387,8 +4504,9 @@ int chan)
      rstbtv();
 }
 
+/* For a new user. */
 int
-default_options(void)              /* for a new user                       */
+default_options(void)
 {
      setmem(opts,sizeof(struct options),0);
      opts->flags=FULLDESC;
@@ -4398,8 +4516,9 @@ default_options(void)              /* for a new user                       */
      return(1);
 }
 
+/* Record of an older version. */
 int
-convert_options(void)              /* record of an older version           */
+convert_options(void)
 {
      char name[60];
 
@@ -4419,8 +4538,9 @@ convert_options(void)              /* record of an older version           */
      return(1);
 }
 
+/* What a user is called. */
 char *
-name_of(                           /* what a user is called                */
+name_of(
 int chan,
 int how)                           /*   1=if in this room, -1=in that room, */
 {                                  /*   0=always the user-id               */
@@ -4444,8 +4564,9 @@ int how)                           /*   1=if in this room, -1=in that room, */
      return(uacoff(chan)->userid);
 }
 
+/* Same, or a list of the users found. */
 char *
-guest_name(                        /* same, or a list of the users found   */
+guest_name(
 int chan,                          /*   -1=list                            */
 int how)
 {
@@ -4492,8 +4613,9 @@ int how)
      return(name);
 }
 
+/* Is a user in this room? */
 int
-is_there(                          /* is a user in this room?              */
+is_there(
 int chan,
 int number)
 {
@@ -4507,8 +4629,9 @@ int number)
 #define NOTUNIQUE -1
 #define FORGOTUS  -2
 
+/* User number, or what's wrong. */
 int
-find_user(                         /* user number, or what's wrong         */
+find_user(
 char *name,
 int how)
 {
@@ -4545,16 +4668,17 @@ int how)
      return(which);
 }
 
+/* Parse a recipient list and select matching Hotel guests. */
 char *
-find_users(                        /* "joe+jim:hi" or "joe hi": the bits   */
+find_users(
 char *names,                       /*   of the users in found[];           */
 int how)                           /*   returns "hi", NULL=not found       */
 {
      int n;
      char *cp;
-     char *start;
-     char sep;
-     int some;
+     char *start; /* Start of the recipient fragment being parsed. */
+     char sep; /* Delimiter following the current recipient. */
+     int some; /* Whether any recipient has matched so far. */
      char *end;
      char *name;
      int i;
@@ -4772,8 +4896,9 @@ hotel_usrmov_functions(void)
 {
 }
 
+/* Tell the others where a user went. */
 void
-left_room(                         /* tell the others where a user went    */
+left_room(
 int chan,
 struct room *rm,                   /*   NULL=where the user is now         */
 int how)                           /*   direction, TELEPORT or OUTSIDE     */
@@ -4818,8 +4943,9 @@ int how)                           /*   direction, TELEPORT or OUTSIDE     */
      HotelRoomOutput(rm->number,chan);
 }
 
+/* Or where they came from. */
 void
-appears(                           /* or where they came from              */
+appears(
 int chan,
 struct room *rm,                   /*   NULL=where the user is now         */
 int how)                           /*   direction, TELEPORT or OUTSIDE     */
@@ -4864,8 +4990,9 @@ int how)                           /*   direction, TELEPORT or OUTSIDE     */
      HotelRoomOutput(rm->number,chan);
 }
 
+/* User hung up. */
 void
-poof(                              /* user hung up                         */
+poof(
 int chan,
 struct room *rm)
 {
@@ -4893,8 +5020,9 @@ struct room *rm)
      HotelRoomOutput(rm->number,chan);
 }
 
+/* Is busy with an editor. */
 void
-goes_away(                         /* is busy with an editor               */
+goes_away(
 int chan,
 struct room *rm)
 {
@@ -4914,6 +5042,7 @@ struct room *rm)
      HotelRoomOutput(rm->number,chan);
 }
 
+/* Announce a guest's return to the room when the guest is visible. */
 void
 comes_back(
 int chan,
@@ -4935,8 +5064,9 @@ struct room *rm)
      HotelRoomOutput(rm->number,chan);
 }
 
+/* What may a user do in a room? */
 unsigned
-rights(                            /* what may a user do in a room?        */
+rights(
 int chan,
 struct room *rm)
 {
@@ -5014,8 +5144,9 @@ struct room *rm)
      return(may);
 }
 
+/* They have changed. */
 void
-check_rights(                      /* they have changed                    */
+check_rights(
 int chan,
 struct room *rm,
 int kick)                          /*   out of the room, if necessary?     */
@@ -5038,18 +5169,19 @@ int kick)                          /*   out of the room, if necessary?     */
      OTHER(old);
 }
 
+/* Move a guest between rooms after checking access and add-on hooks. */
 int
-move_user(                         /* 0=isn't possible                     */
+move_user(
 int chan,
 int to,
 int from)                          /*   0=comes from outside, teleports    */
 {
-     int oldindex;
-     int index;
-     struct room *rm;
-     struct guest *who;
-     unsigned may;
-     int old;
+     int oldindex; /* Index of the room being left. */
+     int index; /* Index of the destination room. */
+     struct room *rm; /* Room record for the destination. */
+     struct guest *who; /* Per-channel state of the guest being moved. */
+     unsigned may; /* Room access flags for the move. */
+     int old; /* Channel context saved before switching users. */
      int i;
 
      who=&guests[chan];
@@ -5145,8 +5277,9 @@ hotel_news_funcs(void)
 {
 }
 
+/* Keep what is deleted. */
 void
-news_to_file(                      /* keep what is deleted                 */
+news_to_file(
 char *record,
 char *what)
 {
@@ -5167,8 +5300,9 @@ char *what)
      fclose(fp);
 }
 
+/* Look up a newsflash by number and display it if present. */
 int
-show_news(                         /* 0=there is no such                   */
+show_news(
 int number,
 int subject)                       /*   nothing else?                      */
 {
@@ -5206,8 +5340,9 @@ int subject)                       /*   nothing else?                      */
      return(1);
 }
 
+/* What the user hasn't seen. */
 int
-new_news(                          /* what the user hasn't seen            */
+new_news(
 int quiet)
 {
      int number;
@@ -5243,8 +5378,9 @@ hotel_input_funcs(void)
 {
 }
 
+/* Check entry requirements and bring the caller into the Hotel. */
 int
-enter_hotel(                       /* 0=may not                            */
+enter_hotel(
 int quiet)                         /*   no greeting?                       */
 {
      static char notice[]="This copy of HOTELeconference is unregistered, so only users with the\r"
@@ -5323,8 +5459,9 @@ int quiet)                         /*   no greeting?                       */
      return(1);
 }
 
+/* Apply the host profanity checks to the current input. */
 int
-check_words(void)                  /* 0=profanity                          */
+check_words(void)
 {
      if (usrptr->pfnacc > 12) {
           byenow(PROFAN3);
@@ -5341,8 +5478,9 @@ check_words(void)                  /* 0=profanity                          */
      return(1);
 }
 
+/* Input routine if selected. */
 int
-hotel_input(void)                  /* input routine if selected            */
+hotel_input(void)
 {
      static char notice[]="Your Sysop hasn't registered HOTELeconference, so only Sysops are allowed\r"
                           "inside.  If you'd like to try it out, ask them to call Annex to get a\r"
@@ -5399,6 +5537,7 @@ hotel_input(void)                  /* input routine if selected            */
      return(1);
 }
 
+/* Mark the end of the module routines. */
 void EXPORT
 hotel_end_funcs(void)
 {

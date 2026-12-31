@@ -18,7 +18,7 @@ struct fe2field {                  /* one field on the screen              */
      SHORT height;                 /*   lines                              */
      SHORT color;                  /*   screen attribute                   */
      SHORT type;                   /*   one of the types below             */
-     SHORT flags;
+     SHORT flags; /* Editing and display flags for this field. */
      VOID *data;                   /*   text, or number of the choice      */
      CHAR *tip;                    /*   help line                          */
      INT lowest;                   /*   numbers: limits                    */
@@ -68,21 +68,21 @@ struct fe2field {                  /* one field on the screen              */
 #define FE2H24    0x1000           /*   time: 24 hours                     */
 
 struct fe2session {                /* one screen                           */
-     struct fe2field *fields;
-     SHORT nfields;
+     struct fe2field *fields; /* Array of fields supplied by the calling module. */
+     SHORT nfields; /* Number of fields in the session. */
      SHORT color;                  /*   of the current field               */
      HMCVFILE *mcvfile;            /*   where the messages are             */
      SHORT backgnd;                /*   message with the background        */
-     SHORT flags;
+     SHORT flags; /* Flags controlling editor behavior. */
                                    /*   what happens; what a key does      */
      INT (*callback)(INT event,INT field,CHAR *data);
      INT (*keyrou)(INT field,INT key);
      SHORT field;                  /*   where the cursor is                */
      SHORT column;                 /*     in the field                     */
-     SHORT line;
+     SHORT line; /* Current line in the active field. */
      SHORT tipfield;               /*   the special fields                 */
-     SHORT errfield;
-     SHORT hintfield;
+     SHORT errfield; /* Field used for validation errors. */
+     SHORT hintfield; /* Field used for contextual hints. */
      SHORT chosen;                 /*   for the FE2MENU field              */
      SHORT hintfor;                /*   field that the hint is for         */
 };

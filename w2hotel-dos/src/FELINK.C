@@ -26,8 +26,9 @@ int (*FeditRedrawScreen)()=no_editor;
 int (*FeditActiveField)()=no_field;
 int nofedit=1;                     /* FEdit is not there                   */
 
+/* Look for FEdit. */
 int
-fedit_link(void)                   /* look for FEdit                       */
+fedit_link(void)
 {
      HMODULE fedit;
      int (*checkversion)(int version)=NULL;
@@ -49,8 +50,9 @@ fedit_link(void)                   /* look for FEdit                       */
      return(1);
 }
 
+/* The reloader (un)loaded FEdit. */
 int
-anxdepend__anxfedit(               /* the reloader (un)loaded FEdit        */
+anxdepend__anxfedit(
 int loaded)
 {
      if (loaded) {
@@ -68,18 +70,21 @@ int loaded)
      return(1);
 }
 
+/* Decline to start an edit session while FEdit is unlinked. */
 int
 no_start()
 {
      return(4);
 }
 
+/* Return the unavailable result while the editor is unlinked. */
 int
 no_editor()
 {
      return(1);
 }
 
+/* Return the unavailable field result while FEdit is unlinked. */
 int
 no_field()
 {

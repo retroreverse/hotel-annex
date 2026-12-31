@@ -25,8 +25,9 @@ int demodays=0;                    /* days left of a demo                  */
 int updatedays=0;                  /* days left before an update is needed */
 char actdigits[]=ACTDIGITS;
 
+/* Value of a digit of a code. */
 int
-digit(                             /* value of a digit of a code           */
+digit(
 char *digits,
 char letter)
 {
@@ -40,8 +41,9 @@ char letter)
      return(0);
 }
 
+/* Get the three numbers in a code. */
 int
-decode(                            /* get the three numbers in a code      */
+decode(
 char *code,
 long *first,
 long *second,
@@ -81,8 +83,9 @@ long number)
      return(1);
 }
 
+/* Is this The Major BBS? */
 void
-checkbbs(                          /* is this The Major BBS?               */
+checkbbs(
 char *module)                      /*   its menus are not in BBSMENU.DAT   */
 {
      struct ffblk fb;
@@ -92,8 +95,9 @@ char *module)                      /*   its menus are not in BBSMENU.DAT   */
      }
 }
 
+/* Check the code of the sysop. */
 void
-checkact(                          /* check the code of the sysop          */
+checkact(
 char *actcode,
 char *product)
 {
@@ -155,8 +159,9 @@ char *product)
      activated=1;
 }
 
+/* Tell the sysop on the main console. */
 void
-showact(                           /* tell the sysop on the main console   */
+showact(
 char *module,
 char *note)
 {
@@ -202,8 +207,9 @@ char *note)
      usrnum=channel;
 }
 
+/* Check a code of the first kind. */
 int
-oldcode(                           /* check a code of the first kind       */
+oldcode(
 char *actcode,                     /*   0=ok, 1=too old, 2=wrong, 3=none   */
 char *product)                     /*   three letters and a digit          */
 {
@@ -266,8 +272,9 @@ char *product)                     /*   three letters and a digit          */
      return(0);
 }
 
+/* Is there a code of the first kind,. */
 int
-oldact(                            /* is there a code of the first kind,   */
+oldact(
 char *actcode,                     /*   and may it still be used?          */
 char *product,
 char *module)

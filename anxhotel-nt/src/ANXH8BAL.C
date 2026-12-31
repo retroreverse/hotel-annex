@@ -31,9 +31,9 @@ VOID ball_finish(VOID);
 VOID ball_hangup(VOID);
 INT ball_hook(LONG event,SHORT arg,CHAR *text);
 
-CHAR dllversion[]="[[[DLLVERSION=2.00]]]";
+CHAR dllversion[]="[[[DLLVERSION=2.00]]]"; /* Embedded DLL version marker. */
 ULONG anxproductid=0L;             /* what the activation is for: nothing  */
-CHAR anxproduct[]="";
+CHAR anxproduct[]=""; /* Product name exposed to the module loader. */
 
 struct module ball_module={        /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -53,7 +53,7 @@ HMCVFILE ball_mb;                  /* messages                             */
 LONG *lasttime;                    /* when each user asked last            */
 CHAR *use_key;                     /* key for the ball                     */
 CHAR *force_key;                   /* key to choose the answer, no delay   */
-CHAR *command;
+CHAR *command; /* Configured command word for the 8-Ball. */
 INT nreplies;                      /* number of answers                    */
 INT delay;                         /* seconds between two questions        */
 
@@ -61,6 +61,7 @@ ANXVERSION("HOTELeconference 8Ball","2.00")
 
 ANXREQUEST
 
+/* Release the options allocated from the module's message catalog. */
 VOID
 free_options(VOID)
 {
@@ -69,8 +70,9 @@ free_options(VOID)
      free(command);
 }
 
+/* Read the options, at any time. */
 VOID EXPORT
-reload__anxh8bal(VOID)             /* read the options, at any time        */
+reload__anxh8bal(VOID)
 {
      static GBOOL loaded=FALSE;
 
@@ -89,8 +91,10 @@ reload__anxh8bal(VOID)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Attach the add-on to the Hotel when loaded and forget its link on
+ * unload. */
 SHORT
-anxdepend__anxhotel(               /* the reloader (un)loaded the hotel    */
+anxdepend__anxhotel(
 SHORT loaded)
 {
      INT events=HOTINPUT;
@@ -109,8 +113,9 @@ SHORT loaded)
      return(1);
 }
 
+/* Start, also when loaded again. */
 SHORT EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 SHORT again)
 {
      if (!anxLoaderInit() && again) {
@@ -126,6 +131,7 @@ SHORT again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 VOID EXPORT
 init__anxh8bal(VOID)
 {
@@ -133,8 +139,9 @@ init__anxh8bal(VOID)
      anxreload__me(0);
 }
 
+/* Finish. */
 SHORT EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 SHORT forgood)
 {
      free(lasttime);
@@ -147,20 +154,23 @@ SHORT forgood)
      return(1);
 }
 
+/* Unload the module from the host shutdown callback. */
 VOID
 ball_finish(VOID)
 {
      anxunload__me(0);
 }
 
+/* Clear the per-channel 8-Ball state on disconnect. */
 VOID
 ball_hangup(VOID)
 {
      lasttime[usrnum]=0L;
 }
 
+/* Answer a question. */
 VOID
-consult(                           /* answer a question                    */
+consult(
 CHAR *question)
 {
      GBOOL forced=FALSE;
@@ -193,8 +203,9 @@ CHAR *question)
      (*HotelOutput)(4);
 }
 
+/* Answer an 8-Ball question or display command help. */
 INT
-ball_input(VOID)                   /* 8BALL question                       */
+ball_input(VOID)
 {
      CHAR *question;
      LONG now;
@@ -218,8 +229,9 @@ ball_input(VOID)                   /* 8BALL question                       */
      return(1);
 }
 
+/* Help about the ball. */
 INT
-ball_help(                         /* help about the ball                  */
+ball_help(
 USHORT what,
 SHORT arg,
 CHAR *topic)
@@ -245,8 +257,9 @@ CHAR *topic)
      return(0);
 }
 
+/* The hotel calls this. */
 INT
-ball_hook(                         /* the hotel calls this                 */
+ball_hook(
 LONG event,
 SHORT arg,
 CHAR *text)
@@ -271,6 +284,7 @@ CHAR *text)
      return(0);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

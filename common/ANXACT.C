@@ -24,8 +24,9 @@ SHORT activated=0;                 /* may everybody use the module?        */
 SHORT demodays=0;                    /* days left of a demo                  */
 SHORT updatedays=0;                  /* days left before an update is needed */
 
+/* Value of a digit of a code. */
 INT
-digit(                             /* value of a digit of a code           */
+digit(
 CHAR *digits,
 CHAR letter)
 {
@@ -39,8 +40,9 @@ CHAR letter)
      return(0);
 }
 
+/* Get the three numbers in a code. */
 SHORT
-decode(                            /* get the three numbers in a code      */
+decode(
 CHAR *code,
 ULONG *first,
 ULONG *second,
@@ -80,8 +82,9 @@ ULONG number)
      return(1);
 }
 
+/* Check the code of the sysop. */
 VOID
-checkact(                          /* check the code of the sysop          */
+checkact(
 CHAR *actcode,
 CHAR *product)
 {
@@ -143,8 +146,9 @@ CHAR *product)
      activated=1;
 }
 
+/* Tell the sysop on the main console. */
 VOID
-showact(                           /* tell the sysop on the main console   */
+showact(
 CHAR *module,
 CHAR *note)
 {

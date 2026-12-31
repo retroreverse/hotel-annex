@@ -100,11 +100,13 @@ struct fe2session region_session={
      region_fields,NRGNFLD,15,&hotel_mb,RGNEDTBG,0,region_event
 };
 
+/* Mark the start of the editor routines. */
 VOID EXPORT
 edit_funcs(VOID)
 {
 }
 
+/* Open the editor for the current region. */
 VOID
 edit_region(
 INT number)
@@ -153,8 +155,9 @@ INT number)
      }
 }
 
+/* The editor has finished. */
 VOID
-region_done(                       /* the editor has finished              */
+region_done(
 SHORT save)
 {
      struct rgneditor *editor;
@@ -202,8 +205,9 @@ SHORT save)
      rstmbk();
 }
 
+/* Callback of FEdit II. */
 INT
-region_event(                      /* callback of FEdit II                 */
+region_event(
 INT event,
 INT field,
 CHAR *data)
@@ -234,6 +238,7 @@ CHAR *data)
      return(1);
 }
 
+/* Open the Hotel options editor. */
 VOID
 edit_options(VOID)
 {
@@ -290,6 +295,7 @@ edit_options(VOID)
      }
 }
 
+/* Finish the options edit and apply the changes if accepted. */
 VOID
 options_done(
 SHORT save)
@@ -326,8 +332,9 @@ SHORT save)
      rstmbk();
 }
 
+/* Is this input ok? */
 INT
-options_check(                     /* is this input ok?                    */
+options_check(
 INT field,
 CHAR *data)
 {
@@ -410,8 +417,9 @@ CHAR *data)
      return(0);
 }
 
+/* Callback of FEdit II. */
 INT
-options_event(                     /* callback of FEdit II                 */
+options_event(
 INT event,
 INT field,
 CHAR *data)
@@ -455,8 +463,9 @@ CHAR *data)
      return(1);
 }
 
+/* End of the editor: description. */
 SHORT
-desc_done(                         /* end of the editor: description       */
+desc_done(
 SHORT aborted)
 {
      prompt=TRUE;
@@ -509,8 +518,9 @@ SHORT aborted)
      return(1);
 }
 
+/* Newsflash. */
 SHORT
-news_done(                         /* newsflash                            */
+news_done(
 SHORT aborted)
 {
      INT number;
@@ -559,6 +569,7 @@ SHORT aborted)
      return(1);
 }
 
+/* Mark the end of the editor routines. */
 VOID EXPORT
 edit_endfuncs(VOID)
 {

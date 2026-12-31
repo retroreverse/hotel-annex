@@ -25,7 +25,7 @@
 
 struct line {                      /* record of ANXHONE2.DAT               */
      long number;                  /*   key                                */
-     char text[LINESIZ];
+     char text[LINESIZ]; /* Stored text of the one-liner. */
      char spare[60];
 };
 
@@ -49,9 +49,9 @@ void onel_finish(void);
 void onel_hangup(void);
 int onel_hook(long event,int arg,char *text);
 
-char dllversion[]="[[[DLLVERSION=1.09]]]";
+char dllversion[]="[[[DLLVERSION=1.09]]]"; /* Embedded DLL version marker. */
 unsigned long anxproductid=0L;             /* what the activation is for: nothing  */
-char anxproduct[]="";
+char anxproduct[]=""; /* Product name exposed to the module loader. */
 
 struct module onel_module={        /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -75,18 +75,19 @@ struct player *players;            /* every user                           */
 int max_seconds;                   /* time between two lines of a user     */
 char *use_key;                     /* key for a line                       */
 char *manage_key;                  /* key for the data base                */
-char *command;
-char *short_command;
+char *command; /* Configured one-liner command word. */
+char *short_command; /* Shortcut for the one-liner command. */
 int force_talk;                    /* say the line as if the user typed it */
 char talk_prefix;                  /*   after this character               */
 struct player *plrptr;             /* the current user                     */
-int nimported;
+int nimported; /* Number of one-liners imported in the current operation. */
 long next_number;                  /* of an imported line                  */
 
 ANXFREE
 
+/* What module is this? */
 int EXPORT
-anxversion__me(                    /* what module is this?                 */
+anxversion__me(
 struct anxversion *answer)
 {
      if (answer == NULL) {
@@ -101,8 +102,9 @@ struct anxversion *answer)
      return(1);
 }
 
+/* Another module wants something. */
 int EXPORT
-anxrequest__me(                    /* another module wants something       */
+anxrequest__me(
 int what,
 void *answer)
 {
@@ -129,6 +131,7 @@ void *answer)
      }
 }
 
+/* Release the options allocated from the module's message catalog. */
 void
 free_options(void)
 {
@@ -138,8 +141,9 @@ free_options(void)
      free(short_command);
 }
 
+/* Read the options, at any time. */
 void EXPORT
-reload__anxhonel(void)             /* read the options, at any time        */
+reload__anxhonel(void)
 {
      static int loaded=FALSE;
 
@@ -160,8 +164,10 @@ reload__anxhonel(void)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Attach the add-on to the Hotel when loaded and forget its link on
+ * unload. */
 int
-anxdepend__anxhotel(               /* the reloader (un)loaded the hotel    */
+anxdepend__anxhotel(
 int loaded)
 {
      long events=HOTINPUT;
@@ -180,8 +186,9 @@ int loaded)
      return(1);
 }
 
+/* Start, also when loaded again. */
 int EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 int again)
 {
      if (!anxLoaderInit() && again) {
@@ -203,6 +210,7 @@ int again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 void EXPORT
 init__anxhonel(void)
 {
@@ -210,8 +218,9 @@ init__anxhonel(void)
      anxreload__me(0);
 }
 
+/* Finish. */
 int EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 int forgood)
 {
      int saved;
@@ -242,20 +251,23 @@ int forgood)
      return(1);
 }
 
+/* Unload the module from the host shutdown callback. */
 void
 onel_finish(void)
 {
      anxunload__me(0);
 }
 
+/* Clear the caller's pending one-liner work when the carrier drops. */
 void
 onel_hangup(void)
 {
      setmem(&players[usrnum],sizeof(struct player),0);
 }
 
+/* LIST: show the next line. */
 int
-list_cycle(                        /* LIST: show the next line             */
+list_cycle(
 int abort)
 {
      plrptr=&players[usrnum];
@@ -289,8 +301,9 @@ int abort)
      return(0);
 }
 
+/* IMPORT: read a line. */
 int
-import_cycle(                      /* IMPORT: read a line                  */
+import_cycle(
 int abort)
 {
      char *cp;
@@ -341,8 +354,9 @@ int abort)
      return(0);
 }
 
+/* DEL number. */
 void
-delete_line(void)                  /* DEL number                           */
+delete_line(void)
 {
      setbtv(lines);
      therec->number=atol(margv[2]);
@@ -356,8 +370,9 @@ delete_line(void)                  /* DEL number                           */
      rstbtv();
 }
 
+/* ADD text. */
 int
-add_line(                          /* ADD text                             */
+add_line(
 char *text)
 {
      setbtv(lines);
@@ -376,8 +391,9 @@ char *text)
      return(1);
 }
 
+/* IMPORT file. */
 int
-start_import(                      /* IMPORT file                          */
+start_import(
 char *filename)
 {
      if (import_file != NULL) {
@@ -406,8 +422,9 @@ char *filename)
      return(1);
 }
 
+/* EXPORT file. */
 int
-export_lines(                      /* EXPORT file                          */
+export_lines(
 char *filename)
 {
      FILE *fp;
@@ -430,8 +447,9 @@ char *filename)
      return(1);
 }
 
+/* The command with something behind it. */
 int
-manage_input(void)                 /* the command with something behind it */
+manage_input(void)
 {
      char *cp;
 
@@ -470,8 +488,9 @@ manage_input(void)                 /* the command with something behind it */
      return(1);
 }
 
+/* The command alone: a line at random. */
 int
-say_line(void)                     /* the command alone: a line at random  */
+say_line(void)
 {
      long now;
      char *user;
@@ -532,8 +551,9 @@ say_line(void)                     /* the command alone: a line at random  */
      return(1);
 }
 
+/* Help about the lines. */
 int
-onel_help(                         /* help about the lines                 */
+onel_help(
 unsigned what,
 int arg,
 char *topic)
@@ -562,8 +582,9 @@ char *topic)
      return(0);
 }
 
+/* The hotel calls this. */
 int
-onel_hook(                         /* the hotel calls this                 */
+onel_hook(
 long event,
 int arg,
 char *text)
@@ -594,6 +615,7 @@ char *text)
      return(0);
 }
 
+/* Mark the end of the module routines. */
 void EXPORT
 oneliner_end_funcs(void)
 {

@@ -33,16 +33,17 @@ VOID EXPORT phook_funcs(VOID);
 INT nhooks=0;                      /* add-ons                              */
 LONG hook_events=0;                /*   what any of them wants to know     */
 
-struct hook hooks[MAXHOOKS];
+struct hook hooks[MAXHOOKS]; /* Add-on callbacks and their matching room types. */
 
+/* Register an add-on callback for selected events and room types. */
 INT EXPORT
-HotelAddHook(                      /* an add-on wants to be told things    */
+HotelAddHook(
 CHAR *type,                        /*   in rooms of this type              */
 LONG events,
 INT (*rou)(LONG,SHORT,CHAR *),
 CHAR *desc)
 {
-     struct hook *hook;
+     struct hook *hook; /* New entry in the add-on callback table. */
 
      if (nhooks >= MAXHOOKS) {
           catastro("HOTEL TOO MANY HOOKS:\n(%s)",desc);
@@ -62,8 +63,9 @@ CHAR *desc)
      return(nhooks);
 }
 
+/* Remove an add-on callback and refresh the room hook masks. */
 SHORT EXPORT
-HotelRemoveHook(                   /* the add-on goes away                 */
+HotelRemoveHook(
 INT number)
 {
      INT i;
@@ -77,8 +79,9 @@ INT number)
      return(1);
 }
 
+/* Print an add-on's reply to a room-type listing request. */
 VOID EXPORT
-HotelReplyType(                    /* answer to HOTTYPES                   */
+HotelReplyType(
 INT number,
 CHAR *type,
 CHAR *text)
@@ -88,22 +91,25 @@ CHAR *text)
      rstmbk();
 }
 
+/* Write an add-on's reply to the current room export. */
 VOID EXPORT
-HotelReplyExport(                  /* answer to HOTEXPORT                  */
+HotelReplyExport(
 CHAR *text)
 {
      fprintf(export_file,"    Add-On %s\n",text);
 }
 
+/* Install the callback that receives the current guest's room input. */
 VOID *EXPORT
-HotelCaptureRoomInput(             /* what the user types goes to rou()    */
+HotelCaptureRoomInput(
 SHORT (*rou)(VOID))
 {
      return(guests[usrnum].input=rou);
 }
 
+/* Install a periodic callback for the current guest. */
 VOID EXPORT
-HotelCaptureCycles(                /* call rou() all the time              */
+HotelCaptureCycles(
 SHORT (*rou)(SHORT))
 {
      guests[usrnum].cycle=rou;
@@ -115,8 +121,10 @@ SHORT (*rou)(SHORT))
      }
 }
 
+/* Read a Hotel environment value, returning the supplied default if
+ * absent. */
 CHAR *EXPORT
-HotelGetEnv(                       /* value of a variable                  */
+HotelGetEnv(
 CHAR *page,
 CHAR *name,
 CHAR *deflt)
@@ -150,8 +158,9 @@ CHAR *deflt)
      return(deflt);
 }
 
+/* Store a Hotel environment value or delete it when the value is null. */
 SHORT EXPORT
-HotelPutEnv(                       /* set a variable                       */
+HotelPutEnv(
 CHAR *page,
 CHAR *name,                        /*   with the "="                       */
 CHAR *value)                       /*   NULL=delete it                     */
@@ -220,8 +229,9 @@ CHAR *value)                       /*   NULL=delete it                     */
      return(1);
 }
 
+/* Select a display name or pronoun for a user or a group. */
 CHAR *EXPORT
-HotelUserPronoun(                  /* "you", "his", the name ...           */
+HotelUserPronoun(
 INT user,                          /*   -1=those that were found           */
 INT person,                        /*   0=for the user, 1=for the others   */
 INT what,                          /*   0=he, 1=him, 2=his ...             */
@@ -306,12 +316,13 @@ INT how)                           /*   1=name, -1=short name              */
      }
 }
 
+/* Resolve the specified names against the active Hotel search mask. */
 CHAR *EXPORT
-HotelFindUsers(                    /* whom does the user mean?             */
+HotelFindUsers(
 CHAR *names,
 INT how)
 {
-     CHAR *rest;
+     CHAR *rest; /* Input remaining after the recipient list. */
 
      switch_user(usrnum);
      setmbk(hotel_mb);
@@ -320,8 +331,10 @@ INT how)
      return(rest);
 }
 
+/* Return the number of selected recipients, with a group result for
+ * broad matches. */
 INT EXPORT
-HotelCountFound(VOID)              /*   0, 1, or how many                  */
+HotelCountFound(VOID)
 {
      if (find_all&(EVERYONE|ALLBUT)) {
           return(3);
@@ -329,6 +342,7 @@ HotelCountFound(VOID)              /*   0, 1, or how many                  */
      return(HotelCountMask(found));
 }
 
+/* Return the ANSI escape sequence for a Hotel color code. */
 CHAR *EXPORT
 HotelAnsiColor(
 INT color)
@@ -336,8 +350,9 @@ INT color)
      return(color_code(color));
 }
 
+/* Sequence for these colors, as short. */
 CHAR *EXPORT
-HotelColorizeANSI(                 /* sequence for these colors, as short  */
+HotelColorizeANSI(
 INT fore,                          /*   as possible                        */
 INT back,
 INT blink,
@@ -394,8 +409,9 @@ INT *length)
      return(ansi);
 }
 
+/* Expand bracketed color markup into terminal escape sequences. */
 SHORT EXPORT
-HotelColorizeString(               /* [R] = red, [Y/B] = yellow on blue ...*/
+HotelColorizeString(
 CHAR *text,
 INT size)                          /*   -1=result only in vdatmp           */
 {
@@ -588,8 +604,9 @@ INT size)                          /*   -1=result only in vdatmp           */
      return(!cut);
 }
 
+/* And back: sequences to [R]. */
 SHORT EXPORT
-HotelUnColorizeString(             /* and back: sequences to [R]           */
+HotelUnColorizeString(
 CHAR *text)                        /*   0=there are others                 */
 {
      static CHAR letters[NCOLOR]={
@@ -676,8 +693,10 @@ CHAR *text)                        /*   0=there are others                 */
      return(1);
 }
 
+/* Expand bracketed text variables and apply their optional display
+ * widths. */
 SHORT EXPORT
-HotelTransTextVars(                /* [*NAME], [*L20*NAME] = 20 wide ...   */
+HotelTransTextVars(
 CHAR *text,
 INT size)                          /*   -1=result only in vdatmp           */
 {
@@ -802,8 +821,9 @@ INT size)                          /*   -1=result only in vdatmp           */
      return(cut);
 }
 
+/* Other line breaks. */
 VOID EXPORT
-HotelReflowText(                   /* other line breaks                    */
+HotelReflowText(
 CHAR *text,
 INT column)                        /*   0=as the sysop wants it            */
 {
@@ -857,8 +877,9 @@ INT column)                        /*   0=as the sysop wants it            */
      }
 }
 
+/* Expand bracketed file references into the output text. */
 SHORT EXPORT
-HotelInsertTextFiles(              /* [#file]                              */
+HotelInsertTextFiles(
 CHAR *text,
 INT size)                          /*   -1=result only in vdatmp           */
 {
@@ -940,8 +961,9 @@ INT size)                          /*   -1=result only in vdatmp           */
      return(cut);
 }
 
+/* Is it a room of this type? */
 SHORT EXPORT
-HotelRoomHasType(                  /* is it a room of this type?           */
+HotelRoomHasType(
 USHORT number,                     /*   0=the user's room                  */
 CHAR *type)
 {
@@ -973,6 +995,7 @@ CHAR *type)
      return(HotelTypeInList(type,guest->rm->types));
 }
 
+/* Check whether the requested type appears in a list of room types. */
 SHORT EXPORT
 HotelTypeInList(
 CHAR *type,
@@ -981,8 +1004,9 @@ CHAR *list)
      return(findkey(type,list,0));
 }
 
+/* Whom may HotelFindUsers() find? */
 VOID EXPORT
-HotelSetFindMask(                  /* whom may HotelFindUsers() find?      */
+HotelSetFindMask(
 LONG *mask,                        /*   NULL=all users, and:               */
 USHORT number,
 INT who)                           /*   2=in this room, 4=that want to     */
@@ -1025,20 +1049,23 @@ INT who)                           /*   2=in this room, 4=that want to     */
      memcpy(found,findmask,USRMASKSIZ);
 }
 
+/* Return the mask used to restrict Hotel user searches. */
 LONG *EXPORT
 HotelGetFindMask(VOID)
 {
      return(findmask);
 }
 
+/* Those that were found. */
 LONG *EXPORT
-HotelGetOutputMask(VOID)           /*   those that were found              */
+HotelGetOutputMask(VOID)
 {
      return(found);
 }
 
+/* Prfmlt() text to those found. */
 SHORT EXPORT
-HotelOutput(                       /* prfmlt() text to those found         */
+HotelOutput(
 USHORT how)                        /*   1=to the others, 2=page them, ...  */
 {
      SHORT self=(!(how&4) && !(OPTIONS(usrnum)->flags&SEEOWN));
@@ -1137,6 +1164,7 @@ USHORT how)                        /*   1=to the others, 2=page them, ...  */
      return(told);
 }
 
+/* Print the Hotel prompt for the current channel. */
 VOID EXPORT
 HotelPrintPrompt(VOID)
 {
@@ -1148,6 +1176,7 @@ HotelPrintPrompt(VOID)
      prompt=FALSE;
 }
 
+/* Suppress the prompt for the current Hotel input cycle. */
 VOID EXPORT
 HotelDontPrintPrompt(VOID)
 {
@@ -1158,8 +1187,9 @@ HotelDontPrintPrompt(VOID)
      prompt=FALSE;
 }
 
+/* Prfmlt() text to a room, as if this. */
 SHORT EXPORT
-HotelRoomOutput(                   /* prfmlt() text to a room, as if this  */
+HotelRoomOutput(
 USHORT number,                     /*   user had said it                   */
 INT user)
 {
@@ -1180,8 +1210,9 @@ INT user)
      return(told);
 }
 
+/* To everyone there. */
 SHORT EXPORT
-HotelRoomOutputAll(                /*   to everyone there                  */
+HotelRoomOutputAll(
 USHORT number)
 {
      HotelSetFindMask(NULL,number,2|16);
@@ -1190,8 +1221,9 @@ USHORT number)
      return(HotelOutput(4|8));
 }
 
+/* The next user after this one. */
 INT EXPORT
-HotelNextMask(                     /* the next user after this one         */
+HotelNextMask(
 LONG *mask,
 INT user)                          /*   -1=first                           */
 {
@@ -1205,6 +1237,7 @@ INT user)                          /*   -1=first                           */
      return(-1);
 }
 
+/* Keep only channels present in both masks. */
 VOID EXPORT
 HotelANDMask(
 LONG *mask,
@@ -1219,8 +1252,9 @@ LONG *mask2)
      }
 }
 
+/* Takes the users of mask2 away. */
 VOID EXPORT
-HotelXORMask(                      /*   takes the users of mask2 away      */
+HotelXORMask(
 LONG *mask,
 LONG *mask2)
 {
@@ -1233,6 +1267,7 @@ LONG *mask2)
      }
 }
 
+/* Count the channels selected by a mask. */
 INT EXPORT
 HotelCountMask(
 LONG *mask)
@@ -1250,6 +1285,8 @@ LONG *mask)
      return(n);
 }
 
+/* Move a user to the specified room or out of the Hotel when the room
+ * is zero. */
 GBOOL EXPORT
 HotelMoveUser(
 USHORT number)                     /*   0=out of the hotel                 */
@@ -1261,8 +1298,9 @@ USHORT number)                     /*   0=out of the hotel                 */
      return(leave_hotel());
 }
 
+/* An add-on handles this exit. */
 VOID EXPORT
-HotelRegisterExit(                 /* an add-on handles this exit          */
+HotelRegisterExit(
 USHORT number,
 INT exit,
 USHORT flags)                      /*   0x4000=no longer                   */
@@ -1282,6 +1320,7 @@ USHORT flags)                      /*   0x4000=no longer                   */
      }
 }
 
+/* Translate a direction word to a Hotel exit index. */
 INT EXPORT
 HotelParseDirection(
 CHAR *text)
@@ -1299,8 +1338,9 @@ CHAR *text)
      return(-1);
 }
 
+/* Stzcpy(), doesn't cut a sequence. */
 SHORT EXPORT
-HotelCopyAnsi(                     /* stzcpy(), doesn't cut a sequence     */
+HotelCopyAnsi(
 CHAR *to,
 CHAR *from,
 INT size)
@@ -1337,8 +1377,9 @@ INT size)
      return(ok);
 }
 
+/* Strlen(), without the sequences. */
 INT EXPORT
-HotelAnsiLen(                      /* strlen(), without the sequences      */
+HotelAnsiLen(
 CHAR *text)
 {
      CHAR *cp;
@@ -1366,13 +1407,15 @@ CHAR *text)
      return(length);
 }
 
+/* Mark the start of the Hotel add-on dispatch routines. */
 VOID EXPORT
 phook_funcs(VOID)
 {
 }
 
+/* Tell the add-ons, until one is busy. */
 INT
-call_hooks(                        /* tell the add-ons, until one is busy  */
+call_hooks(
 INT user,                          /*   with it                            */
 LONG event,
 LONG mask,
@@ -1380,9 +1423,9 @@ USHORT number,
 INT arg)
 {
      INT i;
-     struct hook *hook;
+     struct hook *hook; /* Callback currently being considered for dispatch. */
      INT rc;
-     INT old=usrnum;
+     INT old=usrnum; /* Channel to restore after running the callbacks. */
 
      if (!(hook_events&event)) {
           return(0);
@@ -1408,8 +1451,9 @@ INT arg)
      return(0);
 }
 
+/* Types of the add-ons. */
 VOID
-show_types(VOID)                   /* types of the add-ons                 */
+show_types(VOID)
 {
      INT i;
      struct hook *hook;
@@ -1422,8 +1466,9 @@ show_types(VOID)                   /* types of the add-ons                 */
      prfmsg(TYPETAIL);
 }
 
+/* Add-ons for these types. */
 LONG
-type_hooks(                        /* add-ons for these types              */
+type_hooks(
 CHAR *types)
 {
      INT i;
@@ -1437,8 +1482,9 @@ CHAR *types)
      return(mask);
 }
 
+/* For tests: a page of the environment. */
 VOID
-show_page(                         /* for tests: a page of the environment */
+show_page(
 CHAR *name)
 {
      static CHAR page[PAGESIZ];

@@ -31,20 +31,20 @@
 
 struct room {                      /* a room                               */
      int number;                   /*   0=empty, 1=lobby                   */
-     char name[NAMSIZ];
-     char owner[USERSIZ];
-     long flags;
-     char desc[DESCSIZ];
+     char name[NAMSIZ]; /* Display name of the room. */
+     char owner[USERSIZ]; /* Account ID of the owner. */
+     long flags; /* Room access and display flags. */
+     char desc[DESCSIZ]; /* Short description shown to visitors. */
      char deskey[KEYSIZ];          /*   keys: to describe it, enter,       */
      char entkey[KEYSIZ];          /*   invite others, give keys, make it  */
      char invkey[KEYSIZ];          /*   private, knock, connect it         */
-     char givkey[KEYSIZ];
-     char prvkey[KEYSIZ];
-     char knokey[KEYSIZ];
-     char conkey[KEYSIZ];
+     char givkey[KEYSIZ]; /* Key required to grant room keys. */
+     char prvkey[KEYSIZ]; /* Key required to make the room private. */
+     char knokey[KEYSIZ]; /* Key required to knock on the room's door. */
+     char conkey[KEYSIZ]; /* Key required to connect the room to another. */
      int exits[NEXIT];             /*   0=wall                             */
-     char holders[NHOLDER][USERSIZ];
-     char types[TYPESIZ];
+     char holders[NHOLDER][USERSIZ]; /* Account IDs of room-key holders. */
+     char types[TYPESIZ]; /* Room types used when matching add-on hooks. */
 };
 #define NOMEN     (1<<2)           /*   flags: men scream women out        */
 #define NOWOMEN   (1<<3)           /*     women scream men out             */
@@ -58,45 +58,45 @@ struct room {                      /* a room                               */
                                    /*     bits are set with it             */
 
 struct roomrec {                   /* record of ANXHROOM.DAT               */
-     char key[6];
-     struct room room;
-     char spare[86];
+     char key[6]; /* +0x00 Btrieve lookup key for the room. */
+     struct room room; /* +0x06 Stored room settings. */
+     char spare[86]; /* Reserved record space. */
 };
 
 struct info {                      /* more about a room in memory          */
-     long spare[8];
+     long spare[8]; /* Reserved room information slots. */
      long hooks;                   /*   add-ons for its types              */
      char exits[NEXIT];            /*   HotelRegisterExit()                */
-     int region;
-     int index;
+     int region; /* Index of the room's region. */
+     int index; /* Index of the room in the in-memory table. */
 };
 #define HOOKEXIT  1                /*   exits: an add-on handles it        */
 #define HIDEEXIT  2                /*     not shown                        */
 
 struct region {                    /* rooms with something in common       */
-     int number;
-     char name[NAMSIZ];
+     int number; /* Region identifier. */
+     char name[NAMSIZ]; /* Display name of the region. */
      int first;                    /*   its rooms                          */
-     int last;
-     int flags;
+     int last; /* Last room number in the region. */
+     int flags; /* Region visibility and access flags. */
      char types[TYPESIZ];          /*   of all of its rooms                */
-     char yellkey[KEYSIZ];
+     char yellkey[KEYSIZ]; /* Key required to yell to the region. */
 };
 #define SEEOUT    1                /*   flags: seen from outside           */
 #define SEEIN     2                /*     and from inside                  */
 
 struct options {                   /* of a user                            */
-     long flags;
-     int firstroom;
+     long flags; /* Persistent display, paging, and logon preferences. */
+     int firstroom; /* Room selected for the user's first entry. */
      int color;                    /*   of their own words                 */
      char entmsg[DESCSIZ];         /*   others see this                    */
-     char exitmsg[DESCSIZ];
+     char exitmsg[DESCSIZ]; /* Message shown to other guests when the user leaves. */
      char masque[USERSIZ];         /*   name in masquerade rooms           */
      char macros[NMACRO][DESCSIZ]; /*   /M1 to /M8                         */
-     char desc[DESCSIZ];
+     char desc[DESCSIZ]; /* Description displayed when someone looks at the user. */
      long banned;                  /*   until this time                    */
      int bandate;                  /*     since                            */
-     int bantime;
+     int bantime; /* Packed DOS time at which the ban began. */
      char version;                 /*   of this record                     */
      int starroom;                 /*   private room                       */
 };
@@ -110,26 +110,26 @@ struct options {                   /* of a user                            */
 struct guest {                     /* for every user                       */
      int flags;                    /*   what the user may do in this room  */
      int colors;                   /*   color codes everywhere?            */
-     int room;
-     struct room *rm;
-     struct info *inf;
+     int room; /* Number of the current room. */
+     struct room *rm; /* Record for the current room. */
+     struct info *inf; /* In-memory metadata for the current room. */
      int number;                   /*   name in dark rooms                 */
      long knocked;                 /*   when the user did that             */
-     long inout;
+     long inout; /* Tick count of the most recent Hotel entry or exit. */
      long screamed;                /*   can't come back before this time   */
-     long active;
+     long active; /* Tick count of the guest's most recent activity. */
      int captured;                 /*   can't leave this room              */
      long knows[NMASK];            /*   these users want to hear them      */
-     long invited[NMASK];
+     long invited[NMASK]; /* Channels invited to the guest's room. */
      long dirkey;                  /*   directory: order, where it is      */
-     char dirname[DESCSIZ];
-     char spinner;
+     char dirname[DESCSIZ]; /* Room name used for directory matching. */
+     char spinner; /* Position in the directory progress indicator. */
      int (*input)(void);           /*   HotelCaptureRoomInput()            */
      int (*cycle)(int stop);       /*   HotelCaptureCycles()               */
      int whisper[NAGAIN];          /*   to whom: user+1, 0=nobody          */
      int whispall;                 /*     EVERYONE or ALLBUT               */
-     int direct[NAGAIN];
-     int dirall;
+     int direct[NAGAIN]; /* Saved direct-speech recipients for repeat commands. */
+     int dirall; /* Broadcast selection associated with the last direct message. */
 };
 #define MAYENTER  0x0001           /*   flags                              */
 #define MAYCONN   0x0002
@@ -149,43 +149,43 @@ struct guest {                     /* for every user                       */
 #define USRRECSIZ 2040             /* records of ANXHUSER.DAT              */
 
 struct descrec {                   /*   long description of a room         */
-     char key[USERSIZ];
+     char key[USERSIZ]; /* +0x00 Lookup key for the room's long description. */
      char text[TEXTSIZ];           /*     begins with an empty line        */
-     char flags;
+     char flags; /* Enabled expansions in the room's long description. */
      char spare[6];
 };
 #define TEXTVARS  1                /*     flags: may have variables        */
 #define TEXTFILES 2                /*       and files                      */
 
 struct newsrec {                   /*   newsflash                          */
-     char key[USERSIZ];
-     int date;
-     int time;
-     char subject[70];
-     char text[NEWSSIZ];
-     char spare[36];
+     char key[USERSIZ]; /* +0x00 Btrieve lookup key for the newsflash. */
+     int date; /* Packed DOS date. */
+     int time; /* Packed DOS time. */
+     char subject[70]; /* Headline of the newsflash. */
+     char text[NEWSSIZ]; /* Newsflash body. */
+     char spare[36]; /* Reserved record space. */
 };
 
 struct regrec {                    /* region                               */
-     char key[USERSIZ];
-     struct region region;
+     char key[USERSIZ]; /* +0x00 Btrieve lookup key for the region. */
+     struct region region; /* Stored region settings. */
 };
 
 struct userrec {                   /* user                                 */
-     char key[USERSIZ];
-     struct options options;
+     char key[USERSIZ]; /* +0x00 Account ID and Btrieve lookup key. */
+     struct options options; /* Stored Hotel preferences for the account. */
 };
 
 struct envrec {                    /* record of ANXHENV.DAT: the page of a */
-     char key[USERSIZ];            /*   user or add-on in the environment  */
-     char text[972];
+     char key[USERSIZ];            /* +0x00 Btrieve lookup key for the user or add-on. */
+     char text[972]; /* Text containing the stored environment entries. */
 };
 
 struct hook {                      /* an add-on                            */
-     char desc[NAMSIZ];
+     char desc[NAMSIZ]; /* Description supplied by the add-on. */
      char type[KEYSIZ];            /*   works in rooms of this type        */
      long mask;                    /*   its bit                            */
-     int (*rou)(long event,int arg,char *text);
+     int (*rou)(long event,int arg,char *text); /* Callback that receives matching Hotel events. */
      long events;                  /*   it wants to know                   */
 };
                                    /* events (HOTINPUT and others are in   */
@@ -238,50 +238,50 @@ struct hook {                      /* an add-on                            */
 #define ROOMREC ((struct roomrec *)vdatmp)
 #define LASTFOUND HotelNextMask(found,-1)
 
-extern struct module hotel_module;
-extern struct info *infos;
-extern char region_key[];
-extern long *findmask;
-extern char off_on[2][4];
-extern char dirnames[NEXIT][10];
-extern char dirshort[NEXIT][3];
-extern int prompt;
-extern FILE *export_file;
-extern int hotel_state;
-extern FILE *hotel_mb;
-extern BTVFILE *room_db;
-extern BTVFILE *user_db;
-extern BTVFILE *env_db;
-extern int input_length;
-extern int screen_pause;
-extern char *key_textvar;
-extern char *key_textfile;
-extern char *key_seeinv;
-extern int reflow_column;
-extern void *rooms;
-extern void *options;
-extern struct guest *guests;
-extern struct region *regions;
-extern struct room *room;
-extern struct info *info;
-extern struct guest *guest;
-extern struct options *opts;
-extern struct room *known;
-extern long all_users[NMASK];
-extern long findusers[NMASK];
-extern int find_all;
-extern long found[NMASK];
-extern long outmask[NMASK];
-extern int nmask;
-extern long ascii_ok[8];
-extern int masque_check;
-extern char *global_types;
-extern int max_rooms;
-extern int max_regions;
+extern struct module hotel_module; /* Host module registration and lifecycle callbacks. */
+extern struct info *infos; /* In-memory metadata for each loaded room. */
+extern char region_key[]; /* Btrieve key used when loading region records. */
+extern long *findmask; /* Current restriction on eligible search recipients. */
+extern char off_on[2][4]; /* Display labels for boolean options. */
+extern char dirnames[NEXIT][10]; /* Full names indexed by exit direction. */
+extern char dirshort[NEXIT][3]; /* Abbreviations indexed by exit direction. */
+extern int prompt; /* Whether the current input cycle still needs a prompt. */
+extern FILE *export_file; /* Stream for the active room import or export. */
+extern int hotel_state; /* Host module state assigned to the Hotel. */
+extern FILE *hotel_mb; /* Hotel message catalog. */
+extern BTVFILE *room_db; /* Btrieve handle for the room records. */
+extern BTVFILE *user_db; /* Btrieve handle for guest settings and related text records. */
+extern BTVFILE *env_db; /* Btrieve handle for the Hotel environment records. */
+extern int input_length; /* Configured maximum length of Hotel input. */
+extern int screen_pause; /* Screen pause option used for Hotel output. */
+extern char *key_textvar; /* Key required to use text-variable markup. */
+extern char *key_textfile; /* Key required to use text-file markup. */
+extern char *key_seeinv; /* Key required to see invisible users. */
+extern int reflow_column; /* Current column used when wrapping output. */
+extern void *rooms; /* Block array holding loaded room records. */
+extern void *options; /* Block array of saved options indexed by channel. */
+extern struct guest *guests; /* Per-channel Hotel guest state. */
+extern struct region *regions; /* Region definitions loaded from the Hotel database. */
+extern struct room *room; /* Room record for the channel currently selected. */
+extern struct info *info; /* In-memory metadata for the current room. */
+extern struct guest *guest; /* Hotel state of the channel currently selected. */
+extern struct options *opts; /* Saved options for the channel currently selected. */
+extern struct room *known; /* Room record retained by the room lookup. */
+extern long all_users[NMASK]; /* Mask covering the channels available to the Hotel. */
+extern long findusers[NMASK]; /* Working storage for the search restriction mask. */
+extern int find_all; /* Broadcast selection from the last recipient search. */
+extern long found[NMASK]; /* Channels matched by the last recipient search. */
+extern long outmask[NMASK]; /* Channels selected for the current output. */
+extern int nmask; /* Number of words used in a channel mask. */
+extern long ascii_ok[8]; /* Whether the current output may include extended characters. */
+extern int masque_check; /* Whether lookups may match masquerade names. */
+extern char *global_types; /* Room types applied when checking all rooms. */
+extern int max_rooms; /* Configured capacity of the room table. */
+extern int max_regions; /* Configured capacity of the region table. */
 
-extern int nhooks;
-extern long hook_events;
-extern struct hook hooks[MAXHOOKS];
+extern int nhooks; /* Number of registered add-on callbacks. */
+extern long hook_events; /* Combined event mask of the registered add-ons. */
+extern struct hook hooks[MAXHOOKS]; /* Add-on callbacks and their matching room types. */
 
                                    /* ANXHOTEL.C                           */
 char *color_code(int color);

@@ -11,8 +11,9 @@
 #include "anxloalk.h"
 #include <windows.h>
 
+/* A function of ANXGLFIX.DLL. */
 FARPROC
-find_fixer(                        /* a function of ANXGLFIX.DLL           */
+find_fixer(
 CHAR *name)
 {
      HMODULE fixer;
@@ -24,8 +25,9 @@ CHAR *name)
      return(GetProcAddress(fixer,name));
 }
 
+/* Register a global command handler. */
 INT
-anxglobalfix(                      /* register a global command handler    */
+anxglobalfix(
 globcmd rouptr,
 USHORT prio)
 {
@@ -39,8 +41,9 @@ USHORT prio)
      return((*globalfixcmd)(rouptr,prio));
 }
 
+/* Add or remove a cycle routine. */
 INT
-anxcycfunc(                        /* add or remove a cycle routine        */
+anxcycfunc(
 voidrou rouptr,
 USHORT what)
 {
@@ -53,8 +56,9 @@ USHORT what)
      return((*globalfixcycfunc)(rouptr,what));
 }
 
+/* Value of a text variable. */
 CHAR *
-anxevaltvar(                       /* value of a text variable             */
+anxevaltvar(
 CHAR *name)
 {
      CHAR *(*evaltvar)(CHAR *name);

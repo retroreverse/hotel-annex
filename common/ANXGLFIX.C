@@ -79,8 +79,9 @@ INT varlength;                     /*   its length in bytes                */
 INT varspare;                      /*   (not used)                         */
 struct thunk *grbtxv_thunk;
 
+/* Write a line to the debug file. */
 GBOOL
-debug_print(                       /* write a line to the debug file       */
+debug_print(
 CHAR *format,...)                  /*   (not used)                         */
 {
      va_list args;
@@ -101,8 +102,9 @@ CHAR *format,...)                  /*   (not used)                         */
      return(TRUE);
 }
 
+/* What module is this? */
 SHORT EXPORT
-anxversion__anxglfix(              /* what module is this?                 */
+anxversion__anxglfix(
 struct anxversion *answer)
 {
      if (answer == NULL) {
@@ -118,6 +120,7 @@ struct anxversion *answer)
      return(1);
 }
 
+/* Install the global command, cycle and text-variable hooks. */
 VOID EXPORT
 init__anxglfix(VOID)
 {
@@ -134,8 +137,9 @@ init__anxglfix(VOID)
      shocst("Annex Global Handler Fix 3.10","");
 }
 
+/* Release the global command fixer's shutdown resources. */
 VOID
-finish_up(VOID)                    /*   (not used)                         */
+finish_up(VOID)
 {
      if (vartext != NULL) {
           free(vartext);
@@ -143,8 +147,9 @@ finish_up(VOID)                    /*   (not used)                         */
      }
 }
 
+/* The module that holds an address. */
 HMODULE
-module_at(                         /* the module that holds an address     */
+module_at(
 CHAR *address)
 {
      HMODULE module;
@@ -169,8 +174,9 @@ CHAR *address)
      return(NULL);
 }
 
+/* Priority of a handler in the file. */
 USHORT
-config_priority(                   /* priority of a handler in the file    */
+config_priority(
 INT (*rouptr)())
 {
      CHAR line[80];
@@ -211,8 +217,9 @@ INT (*rouptr)())
      return(prio);
 }
 
+/* Put a handler in its place. */
 VOID
-insert_handler(                    /* put a handler in its place           */
+insert_handler(
 INT (*rouptr)(),
 USHORT prio)
 {
@@ -233,6 +240,7 @@ USHORT prio)
      }
 }
 
+/* Remove a handler and close the gap in the command table. */
 VOID
 remove_handler(
 INT number)
@@ -248,8 +256,9 @@ INT number)
      }
 }
 
+/* Bring globs[] in our order. */
 VOID
-sort_handlers(VOID)                /* bring globs[] in our order           */
+sort_handlers(VOID)
 {
      INT i,j;
 
@@ -279,15 +288,17 @@ sort_handlers(VOID)                /* bring globs[] in our order           */
      nglobs=ncommands;
 }
 
+/* Once a minute. */
 VOID
-resort_handlers(VOID)              /* once a minute                        */
+resort_handlers(VOID)
 {
      sort_handlers();
      rtkick(RESORT,resort_handlers);
 }
 
+/* Register a handler with a priority. */
 INT EXPORT
-GlobalFixCmd(                      /* register a handler with a priority   */
+GlobalFixCmd(
 INT (*rouptr)(),
 USHORT prio)
 {
@@ -302,14 +313,16 @@ USHORT prio)
      return(0);
 }
 
+/* The handlers and their priorities. */
 struct prioentry * EXPORT
-GlobalCmdList(                     /* the handlers and their priorities    */
+GlobalCmdList(
 USHORT *count)
 {
      *count=ncommands;
      return(commands);
 }
 
+/* Append a callback to a dynamically sized cycle list. */
 VOID
 add_routine(
 struct routines *routines,
@@ -319,6 +332,7 @@ VOID (*rouptr)(VOID))
      routines->list[routines->count++]=rouptr;
 }
 
+/* Remove a registered callback from a cycle list. */
 VOID
 remove_routine(
 struct routines *routines,
@@ -347,8 +361,9 @@ VOID (*rouptr)(VOID))
      }
 }
 
+/* Add or remove a cycle routine. */
 INT EXPORT
-GlobalFixCycfunc(                  /* add or remove a cycle routine        */
+GlobalFixCycfunc(
 VOID (*rouptr)(VOID),
 USHORT what)
 {
@@ -372,6 +387,8 @@ USHORT what)
      return(2);
 }
 
+/* Call registered channel callbacks and then the original cycle
+ * handler. */
 VOID
 channel_cycle(VOID)
 {
@@ -385,6 +402,7 @@ channel_cycle(VOID)
      }
 }
 
+/* Call registered system callbacks and then the original cycle handler. */
 VOID
 system_cycle(VOID)
 {
@@ -398,8 +416,9 @@ system_cycle(VOID)
      }
 }
 
+/* Number of a text variable, or -1. */
 INT
-find_textvar(                      /* number of a text variable, or -1     */
+find_textvar(
 CHAR *name)
 {
      INT i;
@@ -420,8 +439,9 @@ CHAR *name)
      return(-1);
 }
 
+/* Value of a text variable. */
 CHAR * EXPORT
-evaltvar(                          /* value of a text variable             */
+evaltvar(
 CHAR *name)
 {
      textvar varrou;
@@ -435,8 +455,9 @@ CHAR *name)
      return((*varrou)(name));
 }
 
+/* Columns of a text (not used). */
 INT
-visible_length(                    /* columns of a text   (not used)       */
+visible_length(
 CHAR *text)
 {
      CHAR *cp;
@@ -458,8 +479,9 @@ CHAR *text)
      return(length);
 }
 
+/* Copy a value, count what is seen. */
 CHAR *
-copy_value(                        /* copy a value, count what is seen     */
+copy_value(
 CHAR *value,
 INT width)                         /*   most columns, or 0                 */
 {
@@ -506,8 +528,9 @@ INT width)                         /*   most columns, or 0                 */
      return(vartext);
 }
 
+/* Replaces the server's grbtxv(). */
 INT EXPORT
-our_grbtxv(                        /* replaces the server's grbtxv()       */
+our_grbtxv(
 INT unused,
 CHAR *text)                        /*   , kind, width+32, name,        */
 {
@@ -555,6 +578,7 @@ CHAR *text)                        /*   , kind, width+32, name,        */
      return(varlength+blanks);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

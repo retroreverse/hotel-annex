@@ -34,27 +34,27 @@ struct klondike {                  /* Klondike; all piles end with a 0     */
      CHAR table[7][NVALUES];       /*   columns, face up                   */
      CHAR hidden[7][7];            /*   below them, face down              */
      CHAR found[4];                /*   top of the foundations             */
-     CHAR hand[HANDSIZ];
-     CHAR discard[HANDSIZ];
+     CHAR hand[HANDSIZ]; /* Stock cards still available to draw. */
+     CHAR discard[HANDSIZ]; /* Face-up cards drawn from the stock. */
      SHORT redeals;                /*   times through the hand             */
 };
 
 struct cruel {                     /* Cruel                                */
-     CHAR pile[12][NVALUES+1];
-     CHAR found[4];
+     CHAR pile[12][NVALUES+1]; /* Twelve playing piles. */
+     CHAR found[4]; /* Current cards on the four suit foundations. */
 };
 
 struct pyramid {                   /* Pyramid                              */
-     CHAR row[7][7];
-     CHAR hand[HANDSIZ];
-     CHAR discard[HANDSIZ];
+     CHAR row[7][7]; /* Cards laid out in the pyramid. */
+     CHAR hand[HANDSIZ]; /* Stock cards still available to draw. */
+     CHAR discard[HANDSIZ]; /* Cards turned over from the stock. */
      SHORT gone;                   /*   cards taken away                   */
 };
 
 struct player {                    /* for every user                       */
-     USHORT flags;
+     USHORT flags; /* Current game and display flags. */
      SHORT game;                   /*   kind of game                       */
-     SHORT moves;
+     SHORT moves; /* Number of moves in the active game. */
      CHAR area[200];               /*   the game itself                    */
 };
 #define PLAYING   1                /*   flags: there is a game,            */
@@ -98,9 +98,9 @@ INT soli_hook(LONG event,SHORT arg,CHAR *text);
 
 LONG lngrnd(LONG lowest,LONG highest);
 
-CHAR dllversion[]="[[[DLLVERSION=2.00]]]";
+CHAR dllversion[]="[[[DLLVERSION=2.00]]]"; /* Embedded DLL version marker. */
 ULONG anxproductid=ACTPRODID;      /* what the activation is for           */
-CHAR anxproduct[]=ACTPRODUCT;
+CHAR anxproduct[]=ACTPRODUCT; /* Product name exposed to the module loader. */
 
 struct module soli_module={        /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -115,7 +115,7 @@ struct module soli_module={        /* module interface block               */
      soli_finish                   /*   finish-up (sys shutdown) routine     */
 };
 
-CHAR game_names[NGAMES][10]={
+CHAR game_names[NGAMES][10]={ /* Names accepted when selecting a solitaire variant. */
      "(no game)","Klondike","3Klondike","Cruel","Pyramid"
 };
 CHAR environment[]="SOL:";         /* name of our entry, game and flags    */
@@ -124,15 +124,16 @@ INT soli_handle;                   /* our hook in the hotel                */
 HMCVFILE soli_mb;                  /* messages                             */
 struct player *players;            /* every user                           */
 CHAR *use_key;                     /* key for the games                    */
-CHAR *command;
+CHAR *command; /* Configured command word for solitaire. */
 CHAR *shortcut;                    /*   the same, for moves                */
-CHAR *help_topic;
+CHAR *help_topic; /* Configured help topic for the solitaire add-on. */
 struct player *plrptr;             /* the current user                     */
 SHORT *screen;                     /* the picture: characters + 256*colors */
-CHAR deck[NCARDS];
+CHAR deck[NCARDS]; /* Working deck used while dealing a new game. */
 
+/* Used by ANXACT.C. */
 VOID
-scramble(                          /* used by ANXACT.C                     */
+scramble(
 ULONG *number)
 {
      *number=ACTPLUS-*number;
@@ -142,6 +143,7 @@ ANXPRODVERSION("HOTELeconference Solitaire","2.00")
 
 ANXPRODREQUEST
 
+/* Release the options allocated from the module's message catalog. */
 VOID
 free_options(VOID)
 {
@@ -151,8 +153,9 @@ free_options(VOID)
      free(help_topic);
 }
 
+/* Read the options, at any time. */
 VOID EXPORT
-reload__anxhsoli(VOID)             /* read the options, at any time        */
+reload__anxhsoli(VOID)
 {
      static GBOOL loaded=FALSE;
 
@@ -170,8 +173,10 @@ reload__anxhsoli(VOID)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Attach the add-on to the Hotel when loaded and forget its link on
+ * unload. */
 SHORT
-anxdepend__anxhotel(               /* the reloader (un)loaded the hotel    */
+anxdepend__anxhotel(
 SHORT loaded)
 {
      INT events=HOTINPUT;
@@ -190,8 +195,9 @@ SHORT loaded)
      return(1);
 }
 
+/* Start, also when loaded again. */
 SHORT EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 SHORT again)
 {
      INT saved;
@@ -226,6 +232,7 @@ SHORT again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 VOID EXPORT
 init__anxhsoli(VOID)
 {
@@ -233,8 +240,9 @@ init__anxhsoli(VOID)
      anxreload__me(0);
 }
 
+/* Finish. */
 SHORT EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 SHORT forgood)
 {
      free(players);
@@ -248,14 +256,16 @@ SHORT forgood)
      return(1);
 }
 
+/* Unload the module from the host shutdown callback. */
 VOID
 soli_finish(VOID)
 {
      anxunload__me(0);
 }
 
+/* What did he play last? */
 GBOOL
-soli_logon(VOID)                   /* what did he play last?               */
+soli_logon(VOID)
 {
      INT last;
 
@@ -265,14 +275,16 @@ soli_logon(VOID)                   /* what did he play last?               */
      return(FALSE);
 }
 
+/* Clear the caller's in-memory solitaire state on disconnect. */
 VOID
 soli_hangup(VOID)
 {
      setmem(&players[usrnum],sizeof(struct player),0);
 }
 
+/* What he plays. */
 VOID
-remember(VOID)                     /* what he plays                        */
+remember(VOID)
 {
      INT last;
 
@@ -297,7 +309,7 @@ CHAR front_ibm[4][6]={             /* pictures of a card: face up,         */
      "\xDD\xB3   \xB3",
      "\xDD\xC0\xC4\xC4\xC4\xD9"
 };
-CHAR front_plain[4][6]={
+CHAR front_plain[4][6]={ /* Plain terminal pattern for a face-up card. */
      " +---+",
      " |   |",
      " |   |",
@@ -309,7 +321,7 @@ CHAR back_ibm[4][6]={              /*   face down,                         */
      "\xDD\xB3  A\xB3",
      "\xDD\xC0\xC4\xC4\xC4\xD9"
 };
-CHAR back_plain[4][6]={
+CHAR back_plain[4][6]={ /* Plain terminal pattern for a face-down card. */
      " +---+",
      " |H  |",
      " |  A|",
@@ -321,17 +333,18 @@ CHAR empty_ibm[4][6]={             /*   and the place for one              */
      " \xB3   \xB3",
      " \xC0\xC4\xC4\xC4\xD9"
 };
-CHAR empty_plain[4][6]={
+CHAR empty_plain[4][6]={ /* Plain terminal pattern for an empty slot. */
      " +---+",
      " |   |",
      " |   |",
      " +---+"
 };
 CHAR suits_ibm[]="\x05\x04\x03\x06"; /* clubs, diamonds, hearts, spades      */
-CHAR suits_plain[]="CDHS";
-SHORT suit_colors[4]={0x7000,0x7900,0x7900,0x7000};
-CHAR value_letters[]="A23456789TJQK";
+CHAR suits_plain[]="CDHS"; /* Plain terminal letters for the four suits. */
+SHORT suit_colors[4]={0x7000,0x7900,0x7900,0x7000}; /* Display color assigned to each card suit. */
+CHAR value_letters[]="A23456789TJQK"; /* Printed rank labels indexed by card value. */
 
+/* Initialize the deck and randomize it with repeated swaps. */
 VOID
 shuffle(
 CHAR *cards)
@@ -339,7 +352,7 @@ CHAR *cards)
      INT i;
      INT j;
      INT k;
-     INT card;
+     INT card; /* Card held while swapping two deck positions. */
 
      for (i=0 ; i < NCARDS ; i++) {
           cards[i]=i+1;
@@ -353,14 +366,16 @@ CHAR *cards)
      }
 }
 
+/* Reset the solitaire display buffer before composing a board. */
 VOID
 clear_screen(VOID)
 {
      setmem(screen,WIDTH*HEIGHT*sizeof(SHORT),0);
 }
 
+/* Send the picture. */
 VOID
-show_screen(VOID)                  /* send the picture                     */
+show_screen(VOID)
 {
      GBOOL ibm;
      INT last;                     /*   last line that is used             */
@@ -465,8 +480,9 @@ show_screen(VOID)                  /* send the picture                     */
      }
 }
 
+/* Into the picture. */
 VOID
-show_card(                         /* into the picture                     */
+show_card(
 INT x,
 INT y,
 CHAR card,                         /*   0=the place for one, 53=face down  */
@@ -538,8 +554,9 @@ INT whole)                         /*   0=the next one covers most of it   */
      }
 }
 
+/* Into the picture. */
 VOID
-show_text(                         /* into the picture                     */
+show_text(
 INT x,
 INT y,
 CHAR *text,
@@ -569,6 +586,7 @@ game_funcs(VOID)
 {
 }
 
+/* Render the Klondike tableau, foundations, and stock. */
 VOID
 show_klondike(
 struct klondike *g)
@@ -627,6 +645,7 @@ struct klondike *g)
      }
 }
 
+/* Deal the Klondike tableau and leave the remaining cards in stock. */
 VOID
 new_klondike(
 struct klondike *g)
@@ -648,6 +667,7 @@ struct klondike *g)
      plrptr->moves=1;
 }
 
+/* Apply a Klondike move from the tableau or discard pile. */
 GBOOL
 move_klondike(
 VOID *area,
@@ -781,6 +801,7 @@ CHAR to)                           /*   1 to 7, A to D=the foundations     */
      return(1);
 }
 
+/* Draw from the stock or redeal the discard pile when permitted. */
 VOID
 draw_klondike(
 struct klondike *g)
@@ -817,6 +838,7 @@ struct klondike *g)
      show_klondike(g);
 }
 
+/* Render the Cruel foundations and playing piles. */
 VOID
 show_cruel(
 struct cruel *g)
@@ -852,6 +874,7 @@ struct cruel *g)
      prfmsg(CRUELBOT);
 }
 
+/* Deal the Cruel layout from a shuffled deck. */
 VOID
 new_cruel(
 struct cruel *g)
@@ -877,6 +900,7 @@ struct cruel *g)
      plrptr->moves=1;
 }
 
+/* Apply a Cruel move from one of the lettered piles. */
 GBOOL
 move_cruel(
 struct cruel *g,
@@ -953,8 +977,9 @@ CHAR to)                           /*   A to L, 1 to 4=the foundations     */
      return(1);
 }
 
+/* Four cards in a pile again. */
 VOID
-redeal_cruel(                      /* four cards in a pile again           */
+redeal_cruel(
 struct cruel *g)
 {
      CHAR *cp;
@@ -980,6 +1005,7 @@ struct cruel *g)
      show_cruel(g);
 }
 
+/* Render the pyramid, marking selectable cards. */
 VOID
 show_pyramid(
 struct pyramid *g)
@@ -1009,6 +1035,7 @@ struct pyramid *g)
      prfmsg(PYRAMBOT,strlen(g->hand));
 }
 
+/* Deal the pyramid and put the remaining cards in stock. */
 VOID
 new_pyramid(
 struct pyramid *g)
@@ -1029,8 +1056,9 @@ struct pyramid *g)
      plrptr->moves=1;
 }
 
+/* Take a king, or two that make 13. */
 GBOOL
-move_pyramid(                      /* take a king, or two that make 13     */
+move_pyramid(
 struct pyramid *g,
 CHAR first,                        /*   1 to 7=free card of a column,      */
 CHAR second)                       /*   8=of the hand, 9=of the discards   */
@@ -1113,6 +1141,7 @@ CHAR second)                       /*   8=of the hand, 9=of the discards   */
      return(1);
 }
 
+/* Turn over the next stock card and redraw the pyramid. */
 VOID
 draw_pyramid(
 struct pyramid *g)
@@ -1141,6 +1170,8 @@ command_funcs(VOID)
 {
 }
 
+/* Dispatch a move to the active solitaire variant after checking game
+ * state. */
 GBOOL
 move(
 INT from,
@@ -1166,6 +1197,7 @@ INT to)
      return(0);
 }
 
+/* Display the board and status for the active solitaire variant. */
 VOID
 redraw(VOID)
 {
@@ -1190,8 +1222,9 @@ redraw(VOID)
      }
 }
 
+/* Parse the requested solitaire moves and apply them in order. */
 VOID
-move_input(VOID)                   /* "command 1 A" or ".1-A,2-3"          */
+move_input(VOID)
 {
      CHAR to;
      CHAR from;
@@ -1227,6 +1260,7 @@ move_input(VOID)                   /* "command 1 A" or ".1-A,2-3"          */
      }
 }
 
+/* Select a solitaire variant and initialize the caller's game. */
 VOID
 new_game(VOID)
 {
@@ -1271,6 +1305,7 @@ new_game(VOID)
      redraw();
 }
 
+/* Draw a card using the rules for the current solitaire variant. */
 VOID
 draw(VOID)
 {
@@ -1296,6 +1331,7 @@ draw(VOID)
      }
 }
 
+/* Print the rules for the current solitaire variant. */
 VOID
 show_rules(VOID)
 {
@@ -1317,8 +1353,9 @@ show_rules(VOID)
 CHAR nocode[]="Your users would love to play Solitaire too!  Contact Annex for a serial\r"
               "number so they can try it out!\r";
 
+/* The command. */
 VOID
-soli_input(VOID)                   /* the command                          */
+soli_input(VOID)
 {
      if (margc == 1) {
           prfmsg(HELPSOLI);
@@ -1366,8 +1403,9 @@ soli_input(VOID)                   /* the command                          */
      move_input();
 }
 
+/* The shortcut. */
 VOID
-short_input(VOID)                  /* the shortcut                         */
+short_input(VOID)
 {
      if (sameas(margv[0]+strlen(shortcut),"/")) {
           redraw();
@@ -1380,8 +1418,9 @@ short_input(VOID)                  /* the shortcut                         */
      move_input();
 }
 
+/* Help about the games. */
 INT
-soli_help(                         /* help about the games                 */
+soli_help(
 USHORT what,
 SHORT arg,
 CHAR *topic)
@@ -1412,8 +1451,9 @@ CHAR *topic)
      return(0);
 }
 
+/* The hotel calls this. */
 INT
-soli_hook(                         /* the hotel calls this                 */
+soli_hook(
 LONG event,
 SHORT arg,
 CHAR *text)
@@ -1453,6 +1493,7 @@ CHAR *text)
      return(0);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

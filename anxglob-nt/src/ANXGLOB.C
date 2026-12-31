@@ -145,9 +145,9 @@ SHORT find_account(CHAR *name);
 INT audit(CHAR *command,INT flags);
 VOID not_busy(SHORT loggedoff);
 
-CHAR dllversion[]="[[[DLLVERSION=1.04]]]";
+CHAR dllversion[]="[[[DLLVERSION=1.04]]]"; /* Embedded DLL version marker. */
 ULONG anxproductid=ACTPRODID;      /* what the activation is for           */
-CHAR anxproduct[]=ACTPRODUCT;
+CHAR anxproduct[]=ACTPRODUCT; /* Product name exposed to the module loader. */
 
 struct module glob_module={        /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -163,24 +163,24 @@ struct module glob_module={        /* module interface block               */
 };
 
 CHAR start_chars[MAXSTART+1]="";   /* first letters of all commands        */
-INT nstart=0;
-struct command *commands=NULL;
-INT ncommands=0;
+INT nstart=0; /* Number of pending connection-start records. */
+struct command *commands=NULL; /* Global command definitions and access requirements. */
+INT ncommands=0; /* Number of configured global commands. */
 INT menu_module=-1;                /* module that shows menus, see         */
 DFAFILE *autoval_dat=NULL;         /*   other_menu()                       */
 CHAR (*back)[PAGSIZ]=NULL;         /* page where everybody was             */
-CHAR *file_text=NULL;
+CHAR *file_text=NULL; /* Reusable buffer holding expanded text-file contents. */
 ULONG jump_tick=0;                 /* a jump calls the handler again       */
-INT jump_channel=-1;
+INT jump_channel=-1; /* Channel that initiated the most recent jump. */
 SHORT secrets=0;                   /* may the text variables tell more?    */
-SHORT show_password=0;
+SHORT show_password=0; /* Whether configured account output may include password text. */
 struct record *shown=NULL;         /* and whose record is it?              */
 CHAR next_command[290]="";         /* command to do after this one         */
-CHAR *nothing="";
+CHAR *nothing=""; /* Shared empty string. */
 LONG calls0=0;                     /* totals at midnight                   */
-LONG accounts0=0;
-LONG uploads0=0;
-LONG downloads0=0;
+LONG accounts0=0; /* Account counter saved for today's starting baseline. */
+LONG uploads0=0; /* Upload counter saved for today's starting baseline. */
+LONG downloads0=0; /* Download counter saved for today's starting baseline. */
 
 CHAR *help_name,*help_shortcut,*help_key;            /* the names and keys of the commands   */
 CHAR *oinfo_name,*oinfo_shortcut,*oinfo_key;
@@ -201,9 +201,9 @@ CHAR *echo_name,*echo_shortcut,*echo_key;
 CHAR *spause_name,*spause_shortcut,*spause_key;
 CHAR *edty_name,*edty_shortcut,*edty_key;
 CHAR *punb_name,*punb_shortcut,*punb_key;
-CHAR *text_name[NTEXTS];
-CHAR *text_shortcut[NTEXTS];
-CHAR *text_key[NTEXTS];
+CHAR *text_name[NTEXTS]; /* Name of the global text-expansion command. */
+CHAR *text_shortcut[NTEXTS]; /* Shortcut for the global text-expansion command. */
+CHAR *text_key[NTEXTS]; /* Key required to invoke the global text-expansion command. */
 CHAR *msgcl_name,*msgcl_shortcut,*msgcl_key;
 CHAR *moof_name,*moof_shortcut,*moof_key;
 CHAR *kick_name,*kick_shortcut,*kick_key;
@@ -228,13 +228,13 @@ CHAR *use_key;                     /* key to use the commands              */
 CHAR *invisible_key;               /*   to see invisible users             */
 CHAR *staff_key;                   /*   to see what the staff does         */
 CHAR *eat_end;                     /* lines that end so are thrown away    */
-CHAR *logon_file;
+CHAR *logon_file; /* Text file shown during the Globals logon sequence. */
 CHAR *default_list;                /* kind of list                         */
-SHORT default_flags;
+SHORT default_flags; /* Initial Globals preferences for an account without a record. */
 CHAR *location_variable;           /* text variable: where is the user?    */
 LONG kick_time;                    /* seconds                              */
 CHAR *limited_keys;                /* only the sysop gives these           */
-LONG hour_credits;
+LONG hour_credits; /* Number of credits corresponding to one hour. */
 CHAR *add_command;                 /* command that adds a user note        */
 CHAR *verify_class1;               /* what a verified user gets            */
 LONG verify_credits1;
@@ -246,43 +246,45 @@ CHAR *verify_keys;                 /*   not for users with these keys      */
 CHAR *new_key;                     /* new users have this key              */
 CHAR *not_new_key;                 /*   but not this one                   */
 CHAR *menu_format;                 /* for the text variables               */
-CHAR *menu_variable;
+CHAR *menu_variable; /* Host text variable used to identify the current menu. */
 CHAR *relog_module;
 CHAR *at_logon;
 CHAR *at_signup;
 CHAR *in_client;
-CHAR *is_busy;
-CHAR *is_not_busy;
-CHAR *other_busy;
-CHAR *other_not_busy;
-CHAR *other_gone;
-CHAR *color_invisible;
-CHAR *color_sysop;
-CHAR *color_staff;
-CHAR *color_host;
-CHAR *color_new;
-CHAR *color_others;
+CHAR *is_busy; /* Busy status text for the current user. */
+CHAR *is_not_busy; /* Available status text for the current user. */
+CHAR *other_busy; /* Busy status text for the other user. */
+CHAR *other_not_busy; /* Available status text for the other user. */
+CHAR *other_gone; /* Status text for a user who has disconnected. */
+CHAR *color_invisible; /* User-list color for invisible users. */
+CHAR *color_sysop; /* User-list color for system operators. */
+CHAR *color_staff; /* User-list color for staff accounts. */
+CHAR *color_host; /* User-list color for hosts. */
+CHAR *color_new; /* User-list color for new accounts. */
+CHAR *color_others; /* Default user-list color. */
 CHAR *ip_variable;                 /* text variable: internet address      */
 CHAR *ip_dialup;                   /*   what it is without one             */
 CHAR *ip_instead;                  /*   and what we show then              */
-SHORT show_birthdays;
+SHORT show_birthdays; /* Whether to include birthday announcements. */
 HMCVFILE glob_mb;                  /* messages                             */
-DFAFILE *glob_dat;
+DFAFILE *glob_dat; /* Btrieve file containing the Globals account records. */
 struct person *people;             /* every channel                        */
-CHAR *scratch;
+CHAR *scratch; /* Shared formatting and lookup workspace. */
 CHAR *to_name;                     /* split_reason(): name in the command  */
 CHAR to_userid[UIDSIZ];            /*   the full name                      */
 CHAR *to_reason;                   /*   and the text after it              */
 
+/* Used by ANXACT.C. */
 VOID
-scramble(                          /* used by ANXACT.C                     */
+scramble(
 ULONG *number)
 {
      *number=*number^(*number*ACTSTEP);
 }
 
+/* A line in the log file. */
 SHORT
-write_log(                         /* a line in the log file               */
+write_log(
 CHAR *format,
 ...)
 {
@@ -306,11 +308,13 @@ CHAR *format,
      return(1);
 }
 
+/* Mark the start of the module's text-variable routines. */
 VOID EXPORT
-tvars_start(VOID)                  /* the text variables                   */
+tvars_start(VOID)
 {
 }
 
+/* Compact the string in place, dropping line-feed characters. */
 VOID
 strip_linefeeds(
 CHAR *text)
@@ -326,14 +330,16 @@ CHAR *text)
      *to='\0';
 }
 
+/* Expand a text file as a variable, guarding against recursive
+ * inclusion. */
 CHAR *
-tv_file(                           /* _F_name: a file, with variables      */
+tv_file(
 CHAR *name)
 {
-     static SHORT inside=0;
-     CHAR filename[GCMAXFNM];
+     static SHORT inside=0; /* Recursion guard for text-file expansion. */
+     CHAR filename[GCMAXFNM]; /* Resolved path of the file to expand. */
      CHAR *cp;
-     FILE *fp;
+     FILE *fp; /* Stream for the text file being expanded. */
 
      if (inside) {
           return("");
@@ -362,19 +368,20 @@ CHAR *name)
      return(file_text);
 }
 
-CHAR *blank="";
+CHAR *blank=""; /* Fallback display string for unavailable values. */
 
 #define OTHER_GONE (othusn < 0 || othusn >= nterms)
 
+/* Format the account's minutes online over the requested interval. */
 CHAR *
-tv_time_used(                      /* _ANXGUSEn-m: minutes online from n   */
+tv_time_used(
 CHAR *name)                        /*   to m days ago                      */
 {
      static CHAR text[16];
      struct record rec;
      CHAR *cp;
-     INT from;
-     INT to;
+     INT from; /* First day in the requested usage interval. */
+     INT to; /* Last day in the requested usage interval. */
      INT i;
      LONG seconds;
 
@@ -406,8 +413,9 @@ CHAR *name)                        /*   to m days ago                      */
      return(text);
 }
 
+/* Time since the server was started. */
 CHAR *
-tv_uptime(VOID)                    /* time since the server was started    */
+tv_uptime(VOID)
 {
      static CHAR text[10];
 
@@ -415,8 +423,9 @@ tv_uptime(VOID)                    /* time since the server was started    */
      return(text);
 }
 
+/* Where is the user? */
 CHAR *
-tv_location(VOID)                  /* where is the user?                   */
+tv_location(VOID)
 {
      if (usrptr->state != 0) {
           return(module[usrptr->state]->descrp);
@@ -424,8 +433,9 @@ tv_location(VOID)                  /* where is the user?                   */
      return(mnuoff(usrnum)->mnuttl);
 }
 
+/* Where is the other user? */
 CHAR *
-tv_other_location(VOID)            /* where is the other user?             */
+tv_other_location(VOID)
 {
      if (OTHER_GONE) {
           return(blank);
@@ -448,8 +458,9 @@ tv_other_location(VOID)            /* where is the other user?             */
      }
 }
 
+/* The same, with the name on the menu. */
 CHAR *
-tv_other_menu(VOID)                /* the same, with the name on the menu  */
+tv_other_menu(VOID)
 {
      static CHAR text[80];
      CHAR *cp;
@@ -502,12 +513,14 @@ tv_other_menu(VOID)                /* the same, with the name on the menu  */
      return(text);
 }
 
+/* Return configured busy or available text for the current channel. */
 CHAR *
 tv_busy(VOID)
 {
      return((usrptr->flags&NOINJO) ? is_busy : is_not_busy);
 }
 
+/* Return busy text for the other user if still online. */
 CHAR *
 tv_other_busy(VOID)
 {
@@ -518,6 +531,7 @@ tv_other_busy(VOID)
      return((othusp->flags&NOINJO) ? other_busy : other_not_busy);
 }
 
+/* Format the selected account's privileges and status flags. */
 CHAR *
 tv_account_flags(VOID)
 {
@@ -539,6 +553,7 @@ tv_account_flags(VOID)
      return(text);
 }
 
+/* Format the channel's live status flags. */
 CHAR *
 tv_user_flags(VOID)
 {
@@ -566,8 +581,9 @@ tv_user_flags(VOID)
      return(text);
 }
 
+/* Month and day. */
 CHAR *
-tv_birthday(VOID)                  /* month and day                        */
+tv_birthday(VOID)
 {
      static CHAR text[40];
      CHAR *cp;
@@ -589,8 +605,9 @@ tv_birthday(VOID)                  /* month and day                        */
      return(text);
 }
 
+/* The user has to go. */
 CHAR *
-tv_disconnect(VOID)                /* the user has to go                   */
+tv_disconnect(VOID)
 {
      setmbk(glob_mb);
      byenow(BYENOW);
@@ -598,6 +615,7 @@ tv_disconnect(VOID)                /* the user has to go                   */
      return(nothing);
 }
 
+/* Start the other user's logoff and restore the current channel. */
 CHAR *
 tv_other_disconnect(VOID)
 {
@@ -614,6 +632,7 @@ tv_other_disconnect(VOID)
      return(nothing);
 }
 
+/* Choose the other online user's display color based on their status. */
 CHAR *
 tv_other_color(VOID)
 {
@@ -640,6 +659,7 @@ tv_other_color(VOID)
      return(color_others);
 }
 
+/* Return the other online user's saved tag line. */
 CHAR *
 tv_other_tag(VOID)
 {
@@ -649,6 +669,7 @@ tv_other_tag(VOID)
      return(people[othusn].tag);
 }
 
+/* Format the other online user's birthday, handling legacy dates. */
 CHAR *
 tv_other_birthday(VOID)
 {
@@ -669,6 +690,7 @@ tv_other_birthday(VOID)
      return(text);
 }
 
+/* Format the time of the current caller's previous logon. */
 CHAR *
 tv_last_on(VOID)
 {
@@ -685,6 +707,8 @@ tv_last_on(VOID)
      return(text);
 }
 
+/* Return the password text only when the option and access both allow
+ * it. */
 CHAR *
 tv_password(VOID)
 {
@@ -694,6 +718,7 @@ tv_password(VOID)
      return(usaptr->psword);
 }
 
+/* Return the selected account's keys when private fields may be shown. */
 CHAR *
 tv_user_keys(VOID)
 {
@@ -706,6 +731,7 @@ tv_user_keys(VOID)
      return(scratch);
 }
 
+/* Format the selected class's keys when private fields are allowed. */
 CHAR *
 tv_class_keys(VOID)
 {
@@ -719,6 +745,8 @@ tv_class_keys(VOID)
      return(scratch);
 }
 
+/* Format the account's suspension expiry when private fields may be
+ * shown. */
 CHAR *
 tv_suspended(VOID)
 {
@@ -747,8 +775,9 @@ tv_suspended(VOID)
      return(text);
 }
 
+/* Date and time, in words. */
 CHAR *
-tv_now(VOID)                       /* date and time, in words              */
+tv_now(VOID)
 {
      static CHAR text[80];
      static CHAR *days[]={"Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"};
@@ -775,13 +804,16 @@ tv_now(VOID)                       /* date and time, in words              */
      return(text);
 }
 
+/* Busy while something is written. */
 CHAR *
-tv_edit_start(VOID)                /* busy while something is written      */
+tv_edit_start(VOID)
 {
      usrptr->flags|=NOINJO;
      return(nothing);
 }
 
+/* Clear temporary busy status after editing unless the caller requested
+ * it. */
 CHAR *
 tv_edit_end(VOID)
 {
@@ -794,6 +826,7 @@ tv_edit_end(VOID)
      return(nothing);
 }
 
+/* Return the selected account's alias in a reusable buffer. */
 CHAR *
 tv_alias(VOID)
 {
@@ -803,8 +836,9 @@ tv_alias(VOID)
      return(text);
 }
 
+/* Internet address. */
 CHAR *
-tv_ip(VOID)                        /* internet address                     */
+tv_ip(VOID)
 {
      CHAR *cp;
 
@@ -818,6 +852,7 @@ tv_ip(VOID)                        /* internet address                     */
      return(cp);
 }
 
+/* Return the selected account's last saved IP address. */
 CHAR *
 tv_last_ip(VOID)
 {
@@ -831,8 +866,9 @@ tv_last_ip(VOID)
      return(text);
 }
 
+/* Of all users. */
 CHAR *
-tv_calls_today(VOID)               /* of all users                         */
+tv_calls_today(VOID)
 {
      static CHAR text[10];
 
@@ -840,6 +876,7 @@ tv_calls_today(VOID)               /* of all users                         */
      return(text);
 }
 
+/* Format the increase in accounts since the saved daily baseline. */
 CHAR *
 tv_accounts_today(VOID)
 {
@@ -849,6 +886,7 @@ tv_accounts_today(VOID)
      return(text);
 }
 
+/* Format uploads counted since the saved daily baseline. */
 CHAR *
 tv_uploads_today(VOID)
 {
@@ -858,6 +896,7 @@ tv_uploads_today(VOID)
      return(text);
 }
 
+/* Format downloads counted since the saved daily baseline. */
 CHAR *
 tv_downloads_today(VOID)
 {
@@ -867,6 +906,7 @@ tv_downloads_today(VOID)
      return(text);
 }
 
+/* Return the selected account's stored lifetime call count. */
 CHAR *
 tv_user_calls(VOID)
 {
@@ -880,6 +920,7 @@ tv_user_calls(VOID)
      return(text);
 }
 
+/* Return the selected account's stored daily call count. */
 CHAR *
 tv_user_calls_today(VOID)
 {
@@ -893,8 +934,9 @@ tv_user_calls_today(VOID)
      return(text);
 }
 
+/* Minutes online, ever. */
 CHAR *
-tv_user_time(VOID)                 /* minutes online, ever                 */
+tv_user_time(VOID)
 {
      static CHAR text[16];
      struct record rec;
@@ -914,8 +956,9 @@ tv_user_time(VOID)                 /* minutes online, ever                 */
      return(text);
 }
 
+/* Minutes online, the last time. */
 CHAR *
-tv_last_call(VOID)                 /* minutes online, the last time        */
+tv_last_call(VOID)
 {
      static CHAR text[16];
      struct record rec;
@@ -935,6 +978,7 @@ tv_last_call(VOID)                 /* minutes online, the last time        */
      return(text);
 }
 
+/* Return the selected account's saved logon message. */
 CHAR *
 tv_logon_message(VOID)
 {
@@ -948,6 +992,7 @@ tv_logon_message(VOID)
      return(text);
 }
 
+/* Return the selected account's saved logoff message. */
 CHAR *
 tv_logoff_message(VOID)
 {
@@ -961,8 +1006,9 @@ tv_logoff_message(VOID)
      return(text);
 }
 
+/* What the HVS validator knows. */
 CHAR *
-tv_validated_email(VOID)           /* what the HVS validator knows         */
+tv_validated_email(VOID)
 {
      static CHAR text[60];
      struct autoval val;
@@ -982,6 +1028,7 @@ tv_validated_email(VOID)           /* what the HVS validator knows         */
      return(text);
 }
 
+/* Look up the selected account's validated phone text. */
 CHAR *
 tv_validated_phone(VOID)
 {
@@ -1003,6 +1050,7 @@ tv_validated_phone(VOID)
      return(text);
 }
 
+/* Format the account's screen length or continuous-scroll setting. */
 CHAR *
 tv_screen_length(VOID)
 {
@@ -1015,42 +1063,49 @@ tv_screen_length(VOID)
      return(text);
 }
 
+/* Return the selected account's ANSI setting as ON or OFF. */
 CHAR *
 tv_ansi(VOID)
 {
      return((usaptr->ansifl&ANSON) ? "ON" : "OFF");
 }
 
+/* Mark the end of the text-variable routines. */
 VOID EXPORT
 tvars_end(VOID)
 {
 }
 
+/* Mark the start of the Globals command handlers. */
 VOID EXPORT
-globc_start(VOID)                  /* the commands                         */
+globc_start(VOID)
 {
 }
 
+/* Lines of help with more in them. */
 VOID
-help_ulist(VOID)                   /* lines of help with more in them      */
+help_ulist(VOID)
 {
      prfmsg(HLPULIST,ulist_name,ulist_shortcut,ulist_name);
 }
 
+/* Print help for the jump command and its return command. */
 VOID
 help_jump(VOID)
 {
      prfmsg(HLPJUMP,jump_name,jump_shortcut,back_name);
 }
 
+/* Print help for the command that returns to a saved page. */
 VOID
 help_back(VOID)
 {
      prfmsg(HLPBACK,back_name,back_shortcut,jump_name);
 }
 
+/* Sort staff commands after regular commands, then by name. */
 INT
-compare_commands(                  /* for qsort(): staff last, by name     */
+compare_commands(
 const VOID *first,
 const VOID *second)
 {
@@ -1065,8 +1120,9 @@ const VOID *second)
      return(stricmp(commands[one].name,commands[two].name));
 }
 
+/* The commands this user has. */
 INT
-do_help(VOID)                      /* the commands this user has           */
+do_help(VOID)
 {
      INT *list;
      INT count;
@@ -1099,8 +1155,9 @@ do_help(VOID)                      /* the commands this user has           */
      return(1);
 }
 
+/* Show a text, then maybe a command. */
 INT
-do_text(VOID)                      /* show a text, then maybe a command    */
+do_text(VOID)
 {
      INT which=current->help-HLPTXT01;
      CHAR rest[LINSIZ]="";
@@ -1127,8 +1184,9 @@ do_text(VOID)                      /* show a text, then maybe a command    */
      return(-1);
 }
 
+/* About a user, online or not. */
 INT
-do_oinfo(VOID)                     /* about a user, online or not          */
+do_oinfo(VOID)
 {
      static INT general[]={OINFOGN,OINFOGH,OINFOGS,OINFOGY};
      static INT online[]={OINFONN,OINFONH,OINFONS,OINFONY};
@@ -1204,8 +1262,9 @@ do_oinfo(VOID)                     /* about a user, online or not          */
      return(1);
 }
 
+/* The user has to go. */
 INT
-throw_off(                         /* the user has to go                   */
+throw_off(
 SHORT kick)                        /*   and can't come back for a while?   */
 {
      CHAR *command;
@@ -1258,25 +1317,28 @@ SHORT kick)                        /*   and can't come back for a while?   */
      return(1);
 }
 
+/* Start the standard forced logoff for a user. */
 INT
 do_moof(VOID)
 {
      return(throw_off(0));
 }
 
+/* Disconnect a user immediately through the staff command. */
 INT
 do_kick(VOID)
 {
      return(throw_off(1));
 }
 
+/* Set or clear an account suspension and record the staff action. */
 INT
 do_suspend(VOID)
 {
      CHAR how[10];
-     LONG until;
+     LONG until; /* Expiration time selected for the suspension. */
      CHAR line[32];
-     CHAR unit;
+     CHAR unit; /* Unit suffix used in the duration argument. */
 
      if (margc < 3 || sameas(margv[1],"?")) {
           prfmsg(SUSHLP,sus_name,sus_name,sus_name);
@@ -1348,8 +1410,9 @@ do_suspend(VOID)
      return(1);
 }
 
+/* A message to everybody. */
 INT
-do_wall(VOID)                      /* a message to everybody               */
+do_wall(VOID)
 {
      CHAR key[KEYSIZ]="";
      CHAR *text;
@@ -1382,8 +1445,10 @@ do_wall(VOID)                      /* a message to everybody               */
      return(1);
 }
 
+/* Go to another menu page and save the current page for the return
+ * command. */
 INT
-do_jump(VOID)                      /* /GO, and remember where we were      */
+do_jump(VOID)
 {
      CHAR page[PAGSIZ];
 
@@ -1414,8 +1479,9 @@ do_jump(VOID)                      /* /GO, and remember where we were      */
      return(-1);
 }
 
+/* Where we were before. */
 INT
-do_back(VOID)                      /* where we were before                 */
+do_back(VOID)
 {
      CHAR *page;
 
@@ -1446,8 +1512,9 @@ do_back(VOID)                      /* where we were before                 */
      return(-1);
 }
 
+/* Where another user is. */
 INT
-do_join(VOID)                      /* where another user is                */
+do_join(VOID)
 {
      INT state;
 
@@ -1487,8 +1554,9 @@ do_join(VOID)                      /* where another user is                */
      return(-1);
 }
 
+/* Who is online, in groups. */
 INT
-do_ulist(VOID)                     /* who is online, in groups             */
+do_ulist(VOID)
 {
      GBOOL hidden=haskey(invisible_key);
      INT style;
@@ -1639,8 +1707,9 @@ do_ulist(VOID)                     /* who is online, in groups             */
      return(1);
 }
 
+/* The long list, part by part. */
 VOID
-poll_ulong(VOID)                   /* the long list, part by part          */
+poll_ulong(VOID)
 {
      INT channel=usrnum;
      INT hidden;
@@ -1707,8 +1776,9 @@ poll_ulong(VOID)                   /* the long list, part by part          */
      injacr();
 }
 
+/* Who is online, a line for each. */
 INT
-do_ulong(VOID)                     /* who is online, a line for each       */
+do_ulong(VOID)
 {
      if (margc > 1 && (sameas(margv[1],"HELP") || sameas(margv[1],"?"))) {
           prfmsg(ULONGHLP,ulong_name,ulong_name,ulong_name);
@@ -1723,8 +1793,9 @@ do_ulong(VOID)                     /* who is online, a line for each       */
 
 #define OWNREC ((struct record *)vdatmp)
 
+/* What others see when I log on. */
 INT
-do_logon_message(VOID)             /* what others see when I log on        */
+do_logon_message(VOID)
 {
      read_record(OWNREC,usaptr->userid);
      if (margc == 1 || sameas(margv[1],"HELP") || sameas(margv[1],"?")) {
@@ -1761,8 +1832,9 @@ do_logon_message(VOID)             /* what others see when I log on        */
      return(1);
 }
 
+/* And when I log off. */
 INT
-do_logoff_message(VOID)            /* and when I log off                   */
+do_logoff_message(VOID)
 {
      read_record(OWNREC,usaptr->userid);
      if (margc == 1 || sameas(margv[1],"HELP") || sameas(margv[1],"?")) {
@@ -1799,8 +1871,9 @@ do_logoff_message(VOID)            /* and when I log off                   */
      return(1);
 }
 
+/* Tag line in the lists. */
 INT
-do_tag(VOID)                       /* tag line in the lists                */
+do_tag(VOID)
 {
      read_record(OWNREC,usaptr->userid);
      if (margc == 1 || sameas(margv[1],"HELP") || sameas(margv[1],"?")) {
@@ -1823,8 +1896,9 @@ do_tag(VOID)                       /* tag line in the lists                */
      return(1);
 }
 
+/* The long list at logon: yes or no. */
 INT
-do_logon_list(VOID)                /* the long list at logon: yes or no    */
+do_logon_list(VOID)
 {
      read_record(OWNREC,usaptr->userid);
      if (margc > 1) {
@@ -1838,8 +1912,9 @@ do_logon_list(VOID)                /* the long list at logon: yes or no    */
      return(1);
 }
 
+/* The messages of another user. */
 INT
-do_clear_messages(VOID)            /* the messages of another user         */
+do_clear_messages(VOID)
 {
      INT rc;
 
@@ -1872,8 +1947,9 @@ do_clear_messages(VOID)            /* the messages of another user         */
 
 #define ACCOUNT ((struct usracc *)vdatmp)
 
+/* Who has a key: some at a time. */
 VOID
-poll_kfind(VOID)                   /* who has a key: some at a time        */
+poll_kfind(VOID)
 {
      struct finding *find=&people[usrnum].list.find;
      INT count=PERCYCLE;
@@ -1916,6 +1992,7 @@ poll_kfind(VOID)                   /* who has a key: some at a time        */
      injacr();
 }
 
+/* Start or cancel the background search for accounts with a key. */
 INT
 do_kfind(VOID)
 {
@@ -1939,8 +2016,9 @@ do_kfind(VOID)
      return(-1);
 }
 
+/* Who is new. */
 VOID
-poll_nfind(VOID)                   /* who is new                           */
+poll_nfind(VOID)
 {
      struct finding *find=&people[usrnum].list.find;
      INT count=PERCYCLE;
@@ -1974,6 +2052,7 @@ poll_nfind(VOID)                   /* who is new                           */
      injacr();
 }
 
+/* Start or cancel the background search by user name. */
 INT
 do_nfind(VOID)
 {
@@ -1996,6 +2075,7 @@ do_nfind(VOID)
      return(-1);
 }
 
+/* Report or toggle the caller's persistent busy preference. */
 INT
 do_busy(VOID)
 {
@@ -2018,6 +2098,7 @@ do_busy(VOID)
      return(1);
 }
 
+/* Report or toggle ANSI handling for the current account. */
 INT
 do_ansi(VOID)
 {
@@ -2038,6 +2119,7 @@ do_ansi(VOID)
      return(1);
 }
 
+/* Report or toggle the caller's visibility. */
 INT
 do_invisible(VOID)
 {
@@ -2058,6 +2140,7 @@ do_invisible(VOID)
      return(1);
 }
 
+/* Set terminal echo or show the allowed settings. */
 INT
 do_echo(VOID)
 {
@@ -2082,6 +2165,7 @@ do_echo(VOID)
      return(1);
 }
 
+/* Set or report the terminal's page length. */
 INT
 do_screen_pause(VOID)
 {
@@ -2113,8 +2197,9 @@ do_screen_pause(VOID)
      return(1);
 }
 
+/* Line editor or full screen editor. */
 INT
-do_editor(VOID)                    /* line editor or full screen editor    */
+do_editor(VOID)
 {
      if (margc > 1) {
           prfmsg(EDTYHLP,(usaptr->usrprf&PRFLIN) ? "LINE" : "FSE",edty_name,edty_name,edty_name);
@@ -2131,8 +2216,9 @@ do_editor(VOID)                    /* line editor or full screen editor    */
      return(1);
 }
 
+/* Log on again. */
 INT
-do_relog(VOID)                     /* log on again                         */
+do_relog(VOID)
 {
      INT i;
 
@@ -2163,8 +2249,9 @@ do_relog(VOID)                     /* log on again                         */
      return(-1);
 }
 
+/* Log off at once. */
 INT
-do_leave(VOID)                     /* log off at once                      */
+do_leave(VOID)
 {
      if (margc > 1) {
           prfmsg(XIMMHLP,ximm_name,ximm_name,ximm_name);
@@ -2174,8 +2261,9 @@ do_leave(VOID)                     /* log off at once                      */
      return(-1);
 }
 
+/* KEY gives it, -KEY takes it away. */
 INT
-do_give_key(VOID)                  /* KEY gives it, -KEY takes it away     */
+do_give_key(VOID)
 {
      SHORT give=1;
      CHAR line[40];
@@ -2213,8 +2301,9 @@ do_give_key(VOID)                  /* KEY gives it, -KEY takes it away     */
      return(1);
 }
 
+/* Does the class have a limited key? */
 SHORT
-class_is_limited(                  /* does the class have a limited key?   */
+class_is_limited(
 CHAR *name)
 {
      CHAR ring[32];
@@ -2232,8 +2321,9 @@ CHAR *name)
      return(0);
 }
 
+/* CLASS or CLASS:days. */
 INT
-do_class(VOID)                     /* CLASS or CLASS:days                  */
+do_class(VOID)
 {
      INT channel=usrnum;
      INT days=0;
@@ -2315,12 +2405,13 @@ do_class(VOID)                     /* CLASS or CLASS:days                  */
      return(1);
 }
 
+/* Post a membership day adjustment to an account. */
 INT
 do_post_days(VOID)
 {
      CHAR line[32];
-     struct usracc *acct;
-     INT days;
+     struct usracc *acct; /* Record for the account receiving the adjustment. */
+     INT days; /* Signed adjustment to membership days. */
 
      if (margc < 3 || atol(margv[1]) == 0) {
           prfmsg(PDAYSHLP,postd_name,postd_name,postd_name);
@@ -2360,13 +2451,14 @@ do_post_days(VOID)
      return(1);
 }
 
+/* Post a credit or time adjustment to the named account. */
 INT
-do_post_credits(VOID)              /* 100, 5H=hours, with P=paid           */
+do_post_credits(VOID)
 {
      CHAR how[20];
      CHAR line[32];
-     struct usracc *acct;
-     LONG credits;
+     struct usracc *acct; /* Record for the account receiving the adjustment. */
+     LONG credits; /* Adjustment converted to account credits. */
 
      if (margc < 3 || atol(margv[1]) == 0) {
           prfmsg(PCREDHLP,postc_name,postc_name,postc_name,postc_name,postc_name,postc_name);
@@ -2409,8 +2501,9 @@ do_post_credits(VOID)              /* 100, 5H=hours, with P=paid           */
      return(1);
 }
 
+/* The time online of today. */
 INT
-do_reset_time(VOID)                /* the time online of today             */
+do_reset_time(VOID)
 {
      struct usracc *acct;
      struct user *usp=NULL;
@@ -2448,8 +2541,9 @@ do_reset_time(VOID)                /* the time online of today             */
      return(1);
 }
 
+/* The user is who he says he is. */
 INT
-do_verify(VOID)                    /* the user is who he says he is        */
+do_verify(VOID)
 {
      INT channel=usrnum;
      INT second=0;
@@ -2521,8 +2615,9 @@ do_verify(VOID)                    /* the user is who he says he is        */
      return(1);
 }
 
+/* Delete an account, or don't. */
 INT
-do_delete(VOID)                    /* delete an account, or don't          */
+do_delete(VOID)
 {
      if (margc < 2 || sameas(margv[1],"?")) {
           prfmsg(DELUHLP,delu_name,delu_name,delu_name);
@@ -2559,8 +2654,9 @@ do_delete(VOID)                    /* delete an account, or don't          */
      return(1);
 }
 
+/* Another user isn't busy any more. */
 INT
-do_unbusy(VOID)                    /* another user isn't busy any more     */
+do_unbusy(VOID)
 {
      if (margc < 2 || sameas(margv[1],"?")) {
           prfmsg(UNBUSHLP,unbus_name,unbus_name,unbus_name);
@@ -2582,8 +2678,9 @@ do_unbusy(VOID)                    /* another user isn't busy any more     */
      return(1);
 }
 
+/* Tell me when that user isn't busy. */
 INT
-do_page_not_busy(VOID)             /* tell me when that user isn't busy    */
+do_page_not_busy(VOID)
 {
      ULONG bit;
      INT word;
@@ -2604,8 +2701,9 @@ do_page_not_busy(VOID)             /* tell me when that user isn't busy    */
      return(1);
 }
 
+/* A message, also if the user is busy. */
 INT
-do_staff_page(VOID)                /* a message, also if the user is busy  */
+do_staff_page(VOID)
 {
      SHORT busy=0;
 
@@ -2636,11 +2734,12 @@ do_staff_page(VOID)                /* a message, also if the user is busy  */
 }
 
                                    /* text variables to search in          */
-CHAR *safe_variables="ANXG_AFLAGS ANXG_ALIAS ANXG_ANSI ANXG_BDAY ANXG_CKEYS ANXG_LASTCALL ANXG_LASTIP ANXG_LASTON ANXG_MSGOFF ANXG_MSGON ANXG_OBDAY ANXG_OTAG ANXG_SCRLEN ANXG_SUSPEND ANXG_VALEMAIL ANXG_VALPHONE ANXG_UCALLS ANXG_UCALLST ANXG_UKEYS ANXG_UTIME AGE ADDRESS1 ADDRESS2 CALL_TIME_LIMIT CLASS COMPANY CREATION_DATE CREDITS DAY_TIME_LIMIT DAYS_LEFT LAST_ON NAME OTHUNOTE PHONE SEX SYSTEM_TYPE USERID";
-CHAR *private_variables="IP PHONE NAME USERID DOB";
+CHAR *safe_variables="ANXG_AFLAGS ANXG_ALIAS ANXG_ANSI ANXG_BDAY ANXG_CKEYS ANXG_LASTCALL ANXG_LASTIP ANXG_LASTON ANXG_MSGOFF ANXG_MSGON ANXG_OBDAY ANXG_OTAG ANXG_SCRLEN ANXG_SUSPEND ANXG_VALEMAIL ANXG_VALPHONE ANXG_UCALLS ANXG_UCALLST ANXG_UKEYS ANXG_UTIME AGE ADDRESS1 ADDRESS2 CALL_TIME_LIMIT CLASS COMPANY CREATION_DATE CREDITS DAY_TIME_LIMIT DAYS_LEFT LAST_ON NAME OTHUNOTE PHONE SEX SYSTEM_TYPE USERID"; /* Configured list of text variables for general use. */
+CHAR *private_variables="IP PHONE NAME USERID DOB"; /* Configured list of text variables for privileged use. */
 
+/* Accounts with a text in a variable. */
 VOID
-poll_search(VOID)                  /* accounts with a text in a variable   */
+poll_search(VOID)
 {
      struct clstab *cls=usrptr->cltptr;
      struct finding *find=&people[usrnum].list.find;
@@ -2693,6 +2792,7 @@ poll_search(VOID)                  /* accounts with a text in a variable   */
      injacr();
 }
 
+/* Start or cancel the background account text search. */
 INT
 do_search(VOID)
 {
@@ -2724,6 +2824,7 @@ do_search(VOID)
      return(-1);
 }
 
+/* Mark the end of the global command routines. */
 VOID EXPORT
 globc_end(VOID)
 {
@@ -2731,8 +2832,9 @@ globc_end(VOID)
 
 ANXPRODVERSION("Annex Globals",VERSION)
 
+/* Another module wants something. */
 INT EXPORT
-anxrequest__me(                    /* another module wants something       */
+anxrequest__me(
 INT what,
 VOID *answer)
 {
@@ -2759,6 +2861,7 @@ VOID *answer)
      }
 }
 
+/* Release the options allocated from the module's message catalog. */
 VOID
 free_options(VOID)
 {
@@ -2814,8 +2917,9 @@ free_options(VOID)
      ncommands=0;
 }
 
+/* Stgopt(), [[ stands for ESC [. */
 CHAR *
-color_option(                      /* stgopt(), [[ stands for ESC [        */
+color_option(
 INT msgnum)
 {
      CHAR *option;
@@ -2855,8 +2959,9 @@ VOID add_start(INT letter);
      cmd##_key=stgopt(keymsg); \
      ADDCOMMAND(cmd##_name,cmd##_shortcut,cmd##_key,helpmsg,helpfunc,func)
 
+/* Read the options, at any time. */
 VOID EXPORT
-reload__anxglob(VOID)              /* read the options, at any time        */
+reload__anxglob(VOID)
 {
      static GBOOL loaded=FALSE;
      INT i;
@@ -2977,8 +3082,9 @@ reload__anxglob(VOID)              /* read the options, at any time        */
      rstmbk();
 }
 
+/* When all modules are there: find the. */
 VOID
-glob_started(VOID)                 /* when all modules are there: find the */
+glob_started(VOID)
 {                                  /*   one that shows menus               */
      CHAR *name;
 
@@ -2995,8 +3101,9 @@ glob_started(VOID)                 /* when all modules are there: find the */
      rstmbk();
 }
 
+/* The totals at midnight. */
 VOID
-read_totals(VOID)                  /* the totals at midnight               */
+read_totals(VOID)
 {
      CHAR line[80];
      FILE *fp;
@@ -3012,6 +3119,7 @@ read_totals(VOID)                  /* the totals at midnight               */
      }
 }
 
+/* Save system counter baselines to the Globals config file. */
 VOID
 write_totals(VOID)
 {
@@ -3037,8 +3145,9 @@ INT global_command(VOID);
 INT check_logon(CHAR *userid);
 INT logged_on(VOID);
 
+/* Start, also when loaded again. */
 SHORT EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 SHORT again)
 {
      INT i;
@@ -3132,6 +3241,7 @@ SHORT again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 VOID EXPORT
 init__anxglob(VOID)
 {
@@ -3139,8 +3249,9 @@ init__anxglob(VOID)
      anxreload__me(0);
 }
 
+/* Finish. */
 SHORT EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 SHORT forgood)
 {
      INT i;
@@ -3212,14 +3323,16 @@ SHORT forgood)
      return(1);
 }
 
+/* Unload the module from the host shutdown callback. */
 VOID
 glob_finish(VOID)
 {
      anxunload__me(0);
 }
 
+/* Midnight: a new day for everybody,. */
 VOID
-glob_cleanup(VOID)                 /* midnight: a new day for everybody,   */
+glob_cleanup(VOID)
 {                                  /*   and the list of birthdays          */
      INT ntoday=0;
      INT nnext=0;
@@ -3302,8 +3415,9 @@ glob_cleanup(VOID)                 /* midnight: a new day for everybody,   */
      }
 }
 
+/* Get a record: is there one? */
 SHORT
-read_record(                       /* get a record: is there one?          */
+read_record(
 struct record *rec,
 CHAR *userid)
 {
@@ -3325,6 +3439,7 @@ CHAR *userid)
      return(found);
 }
 
+/* Insert or update the Globals Btrieve record by user ID. */
 VOID
 save_record(
 struct record *rec)
@@ -3339,8 +3454,9 @@ struct record *rec)
      dfaRstBlk();
 }
 
+/* What we need of the record. */
 VOID
-load_person(                       /* what we need of the record           */
+load_person(
 INT channel)
 {
      read_record(OWNREC,uacoff(channel)->userid);
@@ -3349,6 +3465,7 @@ INT channel)
      stzcpy(people[channel].tag,OWNREC->tag,TAGSIZ);
 }
 
+/* Delete the account's Globals record from the database. */
 VOID
 glob_delete_account(
 CHAR *userid)
@@ -3360,8 +3477,9 @@ CHAR *userid)
      dfaRstBlk();
 }
 
+/* Suspended users can't log on. */
 INT
-check_logon(                       /* suspended users can't log on         */
+check_logon(
 CHAR *userid)
 {
      CHAR text[20];
@@ -3403,8 +3521,9 @@ CHAR *userid)
      return(0);
 }
 
+/* Who was busy still is. */
 INT
-logged_on(VOID)                    /* who was busy still is                */
+logged_on(VOID)
 {
      read_record(OWNREC,usaptr->userid);
      if (OWNREC->flags&WANTBUSY) {
@@ -3419,6 +3538,7 @@ logged_on(VOID)                    /* who was busy still is                */
      return(1);
 }
 
+/* Handle the logon prompt and display associated messages. */
 GBOOL
 glob_logon(VOID)
 {
@@ -3490,6 +3610,8 @@ glob_logon(VOID)
      return(0);
 }
 
+/* Clear transient channel state and record the disconnect when
+ * applicable. */
 VOID
 glob_hangup(VOID)
 {
@@ -3505,8 +3627,9 @@ glob_hangup(VOID)
      rstmbk();
 }
 
+/* A user has logged on: tell others. */
 VOID
-connected(VOID)                    /* a user has logged on: tell others    */
+connected(VOID)
 {
      setmbk(glob_mb);
      load_person(usrnum);
@@ -3528,8 +3651,9 @@ connected(VOID)                    /* a user has logged on: tell others    */
      rstmbk();
 }
 
+/* A user has logged off. */
 VOID
-disconnected(VOID)                 /* a user has logged off                */
+disconnected(VOID)
 {
      setmbk(glob_mb);
      not_busy(1);
@@ -3553,8 +3677,9 @@ disconnected(VOID)                 /* a user has logged off                */
      rstmbk();
 }
 
+/* A command starts with this letter. */
 VOID
-add_start(                         /* a command starts with this letter    */
+add_start(
 INT letter)
 {
      if (letter == '\0' || strchr(start_chars,letter) != NULL) {
@@ -3568,8 +3693,10 @@ INT letter)
      start_chars[nstart]='\0';
 }
 
+/* Separate the target account name from an optional colon-delimited
+ * reason. */
 INT
-split_reason(                      /* "name" or "name:reason"              */
+split_reason(
 CHAR *text)                        /*   0=nothing, 1=a name, 2=both        */
 {
      CHAR *cp;
@@ -3592,8 +3719,9 @@ CHAR *text)                        /*   0=nothing, 1=a name, 2=both        */
      return(2);
 }
 
+/* A user who is online: othusn etc. */
 SHORT
-find_online(                       /* a user who is online: othusn etc.    */
+find_online(
 CHAR *name,
 INT flags)
 {
@@ -3644,8 +3772,9 @@ INT flags)
      return(1);
 }
 
+/* A user, also when not online. */
 SHORT
-find_account(                      /* a user, also when not online         */
+find_account(
 CHAR *name)
 {
      if (name == NULL || *name == '\0') {
@@ -3675,8 +3804,9 @@ CHAR *name)
      return(1);
 }
 
+/* The staff does something to a user. */
 INT
-audit(                             /* the staff does something to a user   */
+audit(
 CHAR *command,
 INT flags)
 {
@@ -3717,8 +3847,9 @@ INT flags)
      return(1);
 }
 
+/* Tell those who waited for this user. */
 VOID
-not_busy(                          /* tell those who waited for this user  */
+not_busy(
 SHORT loggedoff)
 {
      ULONG bit;
@@ -3745,8 +3876,9 @@ SHORT loggedoff)
      rstmbk();
 }
 
+/* Is this copy registered? */
 VOID
-tell_vendor(VOID)                  /* is this copy registered?             */
+tell_vendor(VOID)
 {
      if (margc != 2 || !sameas(margv[0],"%s\\r")) {
           return;
@@ -3760,8 +3892,9 @@ tell_vendor(VOID)                  /* is this copy registered?             */
      outprf(usrnum);
 }
 
+/* Global command handler. */
 INT
-global_command(VOID)               /* global command handler               */
+global_command(VOID)
 {
      INT rc=0;
      INT i;
@@ -3819,6 +3952,7 @@ global_command(VOID)               /* global command handler               */
      return(rc);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

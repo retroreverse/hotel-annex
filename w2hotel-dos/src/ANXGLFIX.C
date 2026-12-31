@@ -35,12 +35,13 @@ struct prioentry {                 /* a global command handler             */
 
 void resort_handlers(void);
 
-char dllversion[]="[[[DLLVERSION=1.02]]]";
+char dllversion[]="[[[DLLVERSION=1.02]]]"; /* Embedded DLL version marker. */
 int ncommands=0;
 struct prioentry commands[MAXCMDS]={0};      /* the handlers in their order */
 
+/* What module is this? */
 int EXPORT
-anxversion__anxglfix(              /* what module is this?                 */
+anxversion__anxglfix(
 struct anxversion *answer)
 {
      if (answer == NULL) {
@@ -56,6 +57,7 @@ struct anxversion *answer)
      return(1);
 }
 
+/* Install the global command, cycle and text-variable hooks. */
 void EXPORT
 init__anxglfix(void)
 {
@@ -64,13 +66,15 @@ init__anxglfix(void)
      shocst("Annex Global Handler Fix 1.02","(compiled with WG & BC4.5)");
 }
 
+/* Release the global command fixer's shutdown resources. */
 void
-finish_up(void)                    /*   (not used)                         */
+finish_up(void)
 {
 }
 
+/* Priority of a handler in the file. */
 int
-config_priority(                   /* priority of a handler in the file    */
+config_priority(
 int (*rouptr)())
 {
      unsigned selector;
@@ -108,8 +112,9 @@ int (*rouptr)())
      return(prio);
 }
 
+/* Put a handler in its place. */
 void
-insert_handler(                    /* put a handler in its place           */
+insert_handler(
 int (*rouptr)(),
 int prio)
 {
@@ -130,6 +135,7 @@ int prio)
      }
 }
 
+/* Remove a handler and close the gap in the command table. */
 void
 remove_handler(
 int number)
@@ -145,8 +151,9 @@ int number)
      }
 }
 
+/* Bring globs[] in our order. */
 void
-sort_handlers(void)                /* bring globs[] in our order           */
+sort_handlers(void)
 {
      int i,j;
 
@@ -176,15 +183,17 @@ sort_handlers(void)                /* bring globs[] in our order           */
      nglobs=ncommands;
 }
 
+/* Once a minute. */
 void
-resort_handlers(void)              /* once a minute                        */
+resort_handlers(void)
 {
      sort_handlers();
      rtkick(RESORT,resort_handlers);
 }
 
+/* Register a handler with a priority. */
 int EXPORT
-GlobalFixCmd(                      /* register a handler with a priority   */
+GlobalFixCmd(
 int (*rouptr)(),
 int prio)
 {
@@ -198,8 +207,9 @@ int prio)
      return(0);
 }
 
+/* The handlers and their priorities. */
 struct prioentry * EXPORT
-GlobalCmdList(                     /* the handlers and their priorities    */
+GlobalCmdList(
 int *count)
 {
      *count=ncommands;

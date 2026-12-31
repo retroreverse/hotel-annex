@@ -23,7 +23,7 @@
 
 struct line {                      /* record of ANXHONE2.DAT               */
      LONG number;                  /*   key                                */
-     CHAR text[LINESIZ];
+     CHAR text[LINESIZ]; /* Stored text of the one-liner. */
 };
 
 struct player {                    /* for every user                       */
@@ -46,9 +46,9 @@ VOID onel_finish(VOID);
 VOID onel_hangup(VOID);
 INT onel_hook(LONG event,SHORT arg,CHAR *text);
 
-CHAR dllversion[]="[[[DLLVERSION=2.00]]]";
+CHAR dllversion[]="[[[DLLVERSION=2.00]]]"; /* Embedded DLL version marker. */
 ULONG anxproductid=0L;             /* what the activation is for: nothing  */
-CHAR anxproduct[]="";
+CHAR anxproduct[]=""; /* Product name exposed to the module loader. */
 
 struct module onel_module={        /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -72,16 +72,17 @@ struct player *players;            /* every user                           */
 INT max_seconds;                   /* time between two lines of a user     */
 CHAR *use_key;                     /* key for a line                       */
 CHAR *manage_key;                  /* key for the data base                */
-CHAR *command;
-CHAR *short_command;
+CHAR *command; /* Configured one-liner command word. */
+CHAR *short_command; /* Shortcut for the one-liner command. */
 GBOOL force_talk;                  /* say the line as if the user typed it */
 CHAR talk_prefix;                  /*   after this character               */
 struct player *plrptr;             /* the current user                     */
-INT nimported;
+INT nimported; /* Number of one-liners imported in the current operation. */
 LONG next_number;                  /* of an imported line                  */
 
+/* What module is this? */
 SHORT EXPORT
-anxversion__me(                    /* what module is this?                 */
+anxversion__me(
 struct anxversion *answer)
 {
      if (answer == NULL) {
@@ -96,8 +97,9 @@ struct anxversion *answer)
      return(1);
 }
 
+/* Another module wants something. */
 INT EXPORT
-anxrequest__me(                    /* another module wants something       */
+anxrequest__me(
 INT what,
 VOID *answer)
 {
@@ -124,6 +126,7 @@ VOID *answer)
      }
 }
 
+/* Release the options allocated from the module's message catalog. */
 VOID
 free_options(VOID)
 {
@@ -133,8 +136,9 @@ free_options(VOID)
      free(short_command);
 }
 
+/* Read the options, at any time. */
 VOID EXPORT
-reload__anxhonel(VOID)             /* read the options, at any time        */
+reload__anxhonel(VOID)
 {
      static GBOOL loaded=FALSE;
 
@@ -155,8 +159,10 @@ reload__anxhonel(VOID)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Attach the add-on to the Hotel when loaded and forget its link on
+ * unload. */
 SHORT
-anxdepend__anxhotel(               /* the reloader (un)loaded the hotel    */
+anxdepend__anxhotel(
 SHORT loaded)
 {
      INT events=HOTINPUT;
@@ -175,8 +181,9 @@ SHORT loaded)
      return(1);
 }
 
+/* Start, also when loaded again. */
 SHORT EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 SHORT again)
 {
      if (!anxLoaderInit() && again) {
@@ -197,6 +204,7 @@ SHORT again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 VOID EXPORT
 init__anxhonel(VOID)
 {
@@ -204,8 +212,9 @@ init__anxhonel(VOID)
      anxreload__me(0);
 }
 
+/* Finish. */
 SHORT EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 SHORT forgood)
 {
      INT saved;
@@ -236,20 +245,23 @@ SHORT forgood)
      return(1);
 }
 
+/* Unload the module from the host shutdown callback. */
 VOID
 onel_finish(VOID)
 {
      anxunload__me(0);
 }
 
+/* Clear the caller's pending one-liner work when the carrier drops. */
 VOID
 onel_hangup(VOID)
 {
      setmem(&players[usrnum],sizeof(struct player),0);
 }
 
+/* LIST: show the next line. */
 GBOOL
-list_cycle(                        /* LIST: show the next line             */
+list_cycle(
 SHORT abort)
 {
      plrptr=&players[usrnum];
@@ -283,8 +295,9 @@ SHORT abort)
      return(0);
 }
 
+/* IMPORT: read a line. */
 GBOOL
-import_cycle(                      /* IMPORT: read a line                  */
+import_cycle(
 SHORT abort)
 {
      CHAR *cp;
@@ -335,8 +348,9 @@ SHORT abort)
      return(0);
 }
 
+/* DEL number. */
 VOID
-delete_line(VOID)                  /* DEL number                           */
+delete_line(VOID)
 {
      dfaSetBlk(lines);
      therec->number=atol(margv[2]);
@@ -350,8 +364,9 @@ delete_line(VOID)                  /* DEL number                           */
      dfaRstBlk();
 }
 
+/* ADD text. */
 GBOOL
-add_line(                          /* ADD text                             */
+add_line(
 CHAR *text)
 {
      dfaSetBlk(lines);
@@ -370,8 +385,9 @@ CHAR *text)
      return(1);
 }
 
+/* IMPORT file. */
 GBOOL
-start_import(                      /* IMPORT file                          */
+start_import(
 CHAR *filename)
 {
      if (import_file != NULL) {
@@ -400,8 +416,9 @@ CHAR *filename)
      return(1);
 }
 
+/* EXPORT file. */
 GBOOL
-export_lines(                      /* EXPORT file                          */
+export_lines(
 CHAR *filename)
 {
      FILE *fp;
@@ -424,8 +441,9 @@ CHAR *filename)
      return(1);
 }
 
+/* The command with something behind it. */
 INT
-manage_input(VOID)                 /* the command with something behind it */
+manage_input(VOID)
 {
      CHAR *cp;
 
@@ -464,8 +482,9 @@ manage_input(VOID)                 /* the command with something behind it */
      return(1);
 }
 
+/* The command alone: a line at random. */
 INT
-say_line(VOID)                     /* the command alone: a line at random  */
+say_line(VOID)
 {
      ULONG now;
      CHAR *user;
@@ -526,8 +545,9 @@ say_line(VOID)                     /* the command alone: a line at random  */
      return(1);
 }
 
+/* Help about the lines. */
 INT
-onel_help(                         /* help about the lines                 */
+onel_help(
 USHORT what,
 SHORT arg,
 CHAR *topic)
@@ -556,8 +576,9 @@ CHAR *topic)
      return(0);
 }
 
+/* The hotel calls this. */
 INT
-onel_hook(                         /* the hotel calls this                 */
+onel_hook(
 LONG event,
 SHORT arg,
 CHAR *text)
@@ -588,6 +609,7 @@ CHAR *text)
      return(0);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

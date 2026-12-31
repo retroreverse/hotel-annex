@@ -86,9 +86,9 @@ void show_menu(int how);
 
 long lngrnd(long lowest,long highest);
 
-char dllversion[]="[[[DLLVERSION=1.16]]]";
+char dllversion[]="[[[DLLVERSION=1.16]]]"; /* Embedded DLL version marker. */
 unsigned long anxproductid=ACTPRODID;      /* what the activation is for           */
-char anxproduct[]=ACTPRODUCT;
+char anxproduct[]=ACTPRODUCT; /* Product name exposed to the module loader. */
 
 struct module graf_module={        /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -116,11 +116,11 @@ int max_lines;                     /* that the cleanup leaves on a wall    */
 int max_check;                     /* looked at to count a user's texts    */
 char *menu_key;                    /* keys for the menu page, to read, to  */
 char *read_key;                    /*   write and to manage the walls      */
-char *write_key;
-char *manage_key;
-char *read_command;
-char *write_command;
-char *manage_command;
+char *write_key; /* Key required to add graffiti. */
+char *manage_key; /* Key required to manage the graffiti wall. */
+char *read_command; /* Command for reading the graffiti wall. */
+char *write_command; /* Command for writing on the graffiti wall. */
+char *manage_command; /* Command for opening graffiti management. */
 char *archive;                     /* file for the deleted texts           */
 struct player *plrptr;             /* the current user                     */
 unsigned room;                     /*   where he is                        */
@@ -128,8 +128,9 @@ char read_sex;                     /*   who may read this wall: M, F, B, N */
 char write_sex;                    /*   and who may write on it            */
 int in_hotel;                      /*   and not in our menu page           */
 
+/* Used by ANXACT.C. */
 void
-scramble(                          /* used by ANXACT.C                     */
+scramble(
 unsigned long *number)
 {
      *number=*number+ACTPLUS;
@@ -137,8 +138,9 @@ unsigned long *number)
 
 ANXPRODVERSION("Annex Graffiti","1.16")
 
+/* Another module wants something. */
 int EXPORT
-anxrequest__me(                    /* another module wants something       */
+anxrequest__me(
 int what,
 void *answer)
 {
@@ -173,6 +175,7 @@ void *answer)
      }
 }
 
+/* Release the options allocated from the module's message catalog. */
 void
 free_options(void)
 {
@@ -186,8 +189,9 @@ free_options(void)
      free(archive);
 }
 
+/* Read the options, at any time. */
 void EXPORT
-reload__anxhgraf(void)             /* read the options, at any time        */
+reload__anxhgraf(void)
 {
      static int loaded=FALSE;
 
@@ -211,8 +215,10 @@ reload__anxhgraf(void)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Attach the add-on to the Hotel when loaded and forget its link on
+ * unload. */
 int
-anxdepend__anxhotel(               /* the reloader (un)loaded the hotel    */
+anxdepend__anxhotel(
 int loaded)
 {
      long events=HOTINPUT|HOTDESCR;
@@ -231,8 +237,9 @@ int loaded)
      return(1);
 }
 
+/* Start, also when loaded again. */
 int EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 int again)
 {
      static char no_code[]="(will only work for MASTER keyholders)";  /* (not used) */
@@ -257,6 +264,7 @@ int again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 void EXPORT
 init__anxhgraf(void)
 {
@@ -264,8 +272,9 @@ init__anxhgraf(void)
      anxreload__me(0);
 }
 
+/* Finish. */
 int EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 int forgood)
 {
      int saved;
@@ -292,14 +301,16 @@ int forgood)
      return(1);
 }
 
+/* Release the graffiti module resources at host shutdown. */
 void
 graf_finish(void)
 {
      anxunload__me(0);
 }
 
+/* Write a text that will be deleted. */
 void
-put_archive(                       /* write a text that will be deleted    */
+put_archive(
 char *why)
 {
      FILE *fp;
@@ -317,8 +328,9 @@ char *why)
      fclose(fp);
 }
 
+/* Delete the oldest of each wall. */
 void
-graf_cleanup(void)                 /* delete the oldest of each wall       */
+graf_cleanup(void)
 {
      int limit;
      unsigned *counts;
@@ -377,8 +389,9 @@ graf_cleanup(void)                 /* delete the oldest of each wall       */
      rstbtv();
 }
 
+/* Settings of the wall in this room. */
 void
-get_wall(void)                     /* settings of the wall in this room    */
+get_wall(void)
 {
      static char section[12];
      char *cp;
@@ -407,6 +420,7 @@ get_wall(void)                     /* settings of the wall in this room    */
      }
 }
 
+/* Save the current graffiti wall record. */
 void
 put_wall(void)
 {
@@ -427,8 +441,9 @@ graf_cycle_funcs(void)
 {
 }
 
+/* Show the next text. */
 int
-read_cycle(                        /* show the next text                   */
+read_cycle(
 int abort)
 {
      static char blanks[NCOLUMNS+1]="          ";
@@ -520,8 +535,9 @@ int abort)
      return(0);
 }
 
+/* Delete the next text. */
 int
-clear_cycle(                       /* delete the next text                 */
+clear_cycle(
 int abort)
 {
      plrptr=&players[usrnum];
@@ -571,8 +587,9 @@ graf_command_funcs(void)
 {
 }
 
+/* CLEAR number, CLEAR ALL. */
 void
-clear_input(void)                  /* CLEAR number, CLEAR ALL              */
+clear_input(void)
 {
      char *cp;
 
@@ -634,8 +651,9 @@ clear_input(void)                  /* CLEAR number, CLEAR ALL              */
      }
 }
 
+/* Read, with numbers, dates and users. */
 void
-inspect(void)                      /* read, with numbers, dates and users  */
+inspect(void)
 {
      plrptr->number=LASTNO;
      plrptr->count=0;
@@ -655,8 +673,9 @@ inspect(void)                      /* read, with numbers, dates and users  */
      }
 }
 
+/* The command to manage the wall. */
 int
-manage_input(void)                 /* the command to manage the wall       */
+manage_input(void)
 {
      int c;
 
@@ -721,8 +740,9 @@ manage_input(void)                 /* the command to manage the wall       */
      return(1);
 }
 
+/* READ [OLDEST|NEWEST] [TODAY|days]. */
 int
-read_input(void)                   /* READ [OLDEST|NEWEST] [TODAY|days]    */
+read_input(void)
 {
      char *cp;
 
@@ -776,8 +796,9 @@ read_input(void)                   /* READ [OLDEST|NEWEST] [TODAY|days]    */
      return(1);
 }
 
+/* WRITE text. */
 int
-write_input(void)                  /* WRITE text                           */
+write_input(void)
 {
      char *cp;
      int i=0;
@@ -875,8 +896,9 @@ graf_hook_funcs(void)
 {
 }
 
+/* Help, and settings of a room. */
 int
-graf_help(                         /* help, and settings of a room         */
+graf_help(
 unsigned what,
 int arg,
 char *text)
@@ -922,8 +944,9 @@ char *text)
      return(0);
 }
 
+/* The hotel calls this. */
 int
-graf_hook(                         /* the hotel calls this                 */
+graf_hook(
 long event,
 int arg,
 char *text)
@@ -988,6 +1011,7 @@ graf_menu_funcs(void)
 {
 }
 
+/* Handle terminal status while the graffiti module owns the channel. */
 void
 graf_status(void)
 {
@@ -1019,6 +1043,7 @@ graf_status(void)
      }
 }
 
+/* Display the graffiti menu or just its input prompt. */
 void
 show_menu(
 int how)                           /*   -1=prompt only, 1=clear the screen */
@@ -1037,6 +1062,7 @@ int how)                           /*   -1=prompt only, 1=clear the screen */
      clrprf();
 }
 
+/* Handle line input in the graffiti menu. */
 int
 graf_input(void)
 {
@@ -1167,6 +1193,7 @@ graf_input(void)
      return(1);
 }
 
+/* Mark the end of the module routines. */
 void EXPORT
 graf_end_funcs(void)
 {

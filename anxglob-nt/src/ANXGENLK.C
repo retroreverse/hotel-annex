@@ -13,8 +13,9 @@
 #include "anxgenlk.h"
 #include <windows.h>
 
+/* A function of ANXGLFIX.DLL. */
 FARPROC
-find_fixer(                        /* a function of ANXGLFIX.DLL           */
+find_fixer(
 CHAR *name)
 {
      HMODULE fixer;
@@ -26,8 +27,9 @@ CHAR *name)
      return(GetProcAddress(fixer,name));
 }
 
+/* Register a global command handler. */
 INT
-anxglobalfix(                      /* register a global command handler    */
+anxglobalfix(
 globcmd rouptr,
 USHORT prio)
 {
@@ -41,8 +43,9 @@ USHORT prio)
      return((*globalfixcmd)(rouptr,prio));
 }
 
+/* Add or remove a routine that is. */
 INT
-anxgenfunc(                        /* add or remove a routine that is      */
+anxgenfunc(
 USHORT what,                       /*   called at the logon                */
 genrou rouptr,
 USHORT prio)
@@ -56,8 +59,9 @@ USHORT prio)
      return((*globalfixgenfunc)(what,rouptr,prio));
 }
 
+/* Value of a text variable. */
 CHAR *
-anxevaltvar(                       /* value of a text variable             */
+anxevaltvar(
 CHAR *name)
 {
      CHAR *(*evaltvar)(CHAR *name);

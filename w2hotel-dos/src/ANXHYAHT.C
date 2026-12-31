@@ -36,14 +36,14 @@
 #define PLAYING   1                /* user flag: may leave out the command */
 
 struct game {                      /* a game                               */
-     int score[NSLOTS];
-     int die[NDICE];
+     int score[NSLOTS]; /* Recorded scores by category. */
+     int die[NDICE]; /* Current dice values. */
      int roll;                     /*   0=over, 1 to 3, 4=show the scores  */
 };
 
 struct player {                    /* for every user                       */
-     int flags;
-     struct game *game;
+     int flags; /* Per-channel Yahtzee state flags. */
+     struct game *game; /* Active Yahtzee score card and dice state. */
 };
 
 void EXPORT init__anxhyaht(void);
@@ -57,9 +57,9 @@ void yaht_finish(void);
 void yaht_hangup(void);
 int yaht_hook(long event,int arg,char *text);
 
-char dllversion[]="[[[DLLVERSION=1.09]]]";
+char dllversion[]="[[[DLLVERSION=1.09]]]"; /* Embedded DLL version marker. */
 unsigned long anxproductid=ACTPRODID;      /* what the activation is for           */
-char anxproduct[]=ACTPRODUCT;
+char anxproduct[]=ACTPRODUCT; /* Product name exposed to the module loader. */
 
 struct module yaht_module={        /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -78,23 +78,24 @@ char own_best[]="YTZHI:";          /* names in the environment: of a user, */
 char top_section[]="~~ANXHYAHT~~"; /*   of the game,                       */
 char top_name[]="TN%d:";           /*   user with a top score              */
 char top_score[]="TS%d:";          /*   and the score                      */
-char slot_names[NSLOTS][15]={
+char slot_names[NSLOTS][15]={ /* Labels shown for the scoring categories. */
      "Ones","Twos","Threes","Fours","Fives","Sixes","3 of a Kind","4 of a Kind",
      "Full House","Small Straight","Large Straight","YAHTZEE!","Chance"
 };
-char slot_letters[]="123456GHIJKLM";
+char slot_letters[]="123456GHIJKLM"; /* Input letters assigned to scoring categories. */
 
 int yaht_handle;                   /* our hook in the hotel                */
 FILE *yaht_mb;                     /* messages                             */
 struct player *players;            /* every user                           */
 char *use_key;                     /* key for the game                     */
-char *command;
-char *help_topic;
+char *command; /* Configured command word for Yahtzee. */
+char *help_topic; /* Configured help topic for the Yahtzee add-on. */
 struct player *plrptr;             /* the current user                     */
 struct game *game;                 /*   and the user's game                */
 
+/* Used by ANXACT.C. */
 void
-scramble(                          /* used by ANXACT.C                     */
+scramble(
 unsigned long *number)
 {
      *number=*number*ACTSTEP;
@@ -104,6 +105,7 @@ ANXPRODVERSION("HOTELeconference Yahtzee","1.09")
 
 ANXPRODREQUEST
 
+/* Release the options allocated from the module's message catalog. */
 void
 free_options(void)
 {
@@ -112,8 +114,9 @@ free_options(void)
      free(help_topic);
 }
 
+/* Read the options, at any time. */
 void EXPORT
-reload__anxhyaht(void)             /* read the options, at any time        */
+reload__anxhyaht(void)
 {
      static int loaded=FALSE;
 
@@ -130,8 +133,10 @@ reload__anxhyaht(void)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Attach the add-on to the Hotel when loaded and forget its link on
+ * unload. */
 int
-anxdepend__anxhotel(               /* the reloader (un)loaded the hotel    */
+anxdepend__anxhotel(
 int loaded)
 {
      long events=HOTINPUT;
@@ -150,8 +155,9 @@ int loaded)
      return(1);
 }
 
+/* Start, also when loaded again. */
 int EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 int again)
 {
      static char no_code[]="(only users with MASTER key can play)";   /* (not used) */
@@ -171,6 +177,7 @@ int again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 void EXPORT
 init__anxhyaht(void)
 {
@@ -178,8 +185,9 @@ init__anxhyaht(void)
      anxreload__me(0);
 }
 
+/* Finish. */
 int EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 int forgood)
 {
      free(players);
@@ -192,12 +200,14 @@ int forgood)
      return(1);
 }
 
+/* Unload the module from the host shutdown callback. */
 void
 yaht_finish(void)
 {
      anxunload__me(0);
 }
 
+/* Release the caller's Yahtzee score card and clear their session. */
 void
 yaht_hangup(void)
 {
@@ -208,8 +218,9 @@ yaht_hangup(void)
      setmem(plrptr,sizeof(struct player),0);
 }
 
+/* A random number, 0 to limit-1. */
 int
-random_below(                      /* a random number, 0 to limit-1        */
+random_below(
 int limit)
 {
      static unsigned range=RAND_MAX+1;
@@ -235,8 +246,9 @@ int limit)
      return((long)limit*last/range);
 }
 
+/* Draw the dice. */
 void
-show_dice(void)                    /* draw the dice                        */
+show_dice(void)
 {
      static int pieces[3][6]={     /*   messages: 3 rows of the 6 faces    */
           {DIEPCN,DIEPCR,DIEPCR,DIEPC2,DIEPC2,DIEPC2},
@@ -269,8 +281,9 @@ show_dice(void)                    /* draw the dice                        */
      }
 }
 
+/* Roll all of the dice. */
 void
-new_turn(void)                     /* roll all of the dice                 */
+new_turn(void)
 {
      int i;
 
@@ -282,6 +295,7 @@ new_turn(void)                     /* roll all of the dice                 */
      show_dice();
 }
 
+/* Initialize the Yahtzee score card and start the first turn. */
 void
 new_game(void)
 {
@@ -299,6 +313,7 @@ new_game(void)
      new_turn();
 }
 
+/* Sum the scores on the active Yahtzee card. */
 int
 total_score(void)
 {
@@ -316,8 +331,9 @@ total_score(void)
      return(total);
 }
 
+/* Is it one of the best scores? */
 void
-enter_top(                         /* is it one of the best scores?        */
+enter_top(
 int score)
 {
      char name[30];
@@ -372,8 +388,9 @@ int score)
      }
 }
 
+/* The score sheet. */
 void
-show_score(void)                   /* the score sheet                      */
+show_score(void)
 {
      int upper=0;
      int bonus=0;
@@ -415,8 +432,9 @@ show_score(void)                   /* the score sheet                      */
      }
 }
 
+/* Take a line for the dice. */
 void
-enter_score(                       /* take a line for the dice             */
+enter_score(
 int letter)
 {
      int line;
@@ -552,8 +570,9 @@ int letter)
      enter_top(score);
 }
 
+/* Roll some of the dice. */
 void
-roll_again(                        /* roll some of the dice                */
+roll_again(
 char *which)
 {
      char *cp;
@@ -591,8 +610,9 @@ char *which)
      }
 }
 
+/* The best scores. */
 void
-show_top(void)                     /* the best scores                      */
+show_top(void)
 {
      char key[16];
      int score;
@@ -619,8 +639,9 @@ show_top(void)                     /* the best scores                      */
      prfmsg(score ? YOURBEST : NEVRPLAY,score);
 }
 
+/* RESET, RESET n. */
 void
-reset_top(void)                    /* RESET, RESET n                       */
+reset_top(void)
 {
      int place;
      char name[30];
@@ -656,8 +677,9 @@ reset_top(void)                    /* RESET, RESET n                       */
      prfmsg(RESETONE,place);
 }
 
+/* A move, without the command. */
 int
-play_input(void)                   /* a move, without the command          */
+play_input(void)
 {
      char *cp;
      char *ep;
@@ -706,8 +728,9 @@ play_input(void)                   /* a move, without the command          */
      return(0);
 }
 
+/* YAHTZEE ... */
 int
-yaht_input(void)                   /* YAHTZEE ...                          */
+yaht_input(void)
 {
      if (margc == 1 || (margc == 2 && sameas(margv[1],"HELP"))) {
           prfmsg(HELPYAHT);
@@ -758,8 +781,9 @@ yaht_input(void)                   /* YAHTZEE ...                          */
      return(0);
 }
 
+/* Help about the game. */
 int
-yaht_help(                         /* help about the game                  */
+yaht_help(
 unsigned what,
 int arg,
 char *topic)
@@ -790,8 +814,9 @@ char *topic)
      return(0);
 }
 
+/* The hotel calls this. */
 int
-yaht_hook(                         /* the hotel calls this                 */
+yaht_hook(
 long event,
 int arg,
 char *text)
@@ -827,6 +852,7 @@ char *text)
      return(0);
 }
 
+/* Mark the end of the module routines. */
 void EXPORT
 yaht_end_funcs(void)
 {

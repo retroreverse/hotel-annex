@@ -15,6 +15,7 @@
 #define BRACKET   2                /*   after ESC [                        */
 #define LETTERO   3                /*   after ESC O                        */
 
+/* Initialize the key decoder for a new input session. */
 VOID
 start_keys(
 CHAR *state)
@@ -22,8 +23,10 @@ CHAR *state)
      *state=PLAIN;
 }
 
+/* Decode a terminal byte, retaining partial escape sequences between
+ * calls. */
 INT
-decode_key(                        /* 0=not yet, >255=a special key        */
+decode_key(
 CHAR *state,
 CHAR c)
 {

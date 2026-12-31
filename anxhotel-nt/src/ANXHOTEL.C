@@ -93,9 +93,9 @@ VOID hotel_finish(VOID);
 VOID hotel_status(VOID);
 GBOOL hotel_input(VOID);
 
-CHAR dllversion[]="[[[DLLVERSION=2.00]]]";
+CHAR dllversion[]="[[[DLLVERSION=2.00]]]"; /* Embedded DLL version marker. */
 ULONG anxproductid=ACTPRODID;      /* what the activation is for           */
-CHAR anxproduct[]=ACTPRODUCT;
+CHAR anxproduct[]=ACTPRODUCT; /* Product name exposed to the module loader. */
 
 struct module hotel_module={       /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -115,12 +115,12 @@ struct info *infos=NULL;           /* every room in memory                 */
 LONG *findmask=NULL;               /* users that HotelFindUsers() may find */
 CHAR region_key[]="  region=%05d"; /* key of a region in ANXHUSR2.DAT      */
 CHAR *off_on[2]={"OFF","ON"};
-CHAR *dirnames[NEXIT]={
+CHAR *dirnames[NEXIT]={ /* Full names indexed by exit direction. */
      "north","northeast","east","southeast","south",
      "southwest","west","northwest","up","down"
 };
-CHAR *dirshort[NEXIT]={"n","ne","e","se","s","sw","w","nw","u","d"};
-CHAR nowhere[]="";
+CHAR *dirshort[NEXIT]={"n","ne","e","se","s","sw","w","nw","u","d"}; /* Abbreviations indexed by exit direction. */
+CHAR nowhere[]=""; /* Fallback name for a location outside the Hotel. */
 INT random_number=100;             /* for the names in dark rooms          */
 CHAR *spinner[4]={                 /* shown while the directory works      */
      "\x1b[0;31m\xDD\x1b[1D","\x1b[0;33m\xDF\x1b[1D",
@@ -130,7 +130,7 @@ CHAR *spinner[4]={                 /* shown while the directory works      */
 USHORT all_rights=MAYENTER|MAYCONN|MAYGIVE|MAYINVITE|MAYLOCK|MAYDESC|MAYKNOCK|HASKEY;
 GBOOL prompt=FALSE;                /* show the prompt after the command    */
 GBOOL hooks_told=FALSE;            /* was HOTLOAD with no room sent?       */
-CHAR export_name[]="anxhtlrm.txt";
+CHAR export_name[]="anxhtlrm.txt"; /* Path buffer shared by room import and export. */
 FILE *export_file=NULL;            /* for EXPORT and IMPORT                */
 GBOOL import_over=FALSE;           /* IMPORT /OVER                         */
 
@@ -139,22 +139,22 @@ HMCVFILE hotel_mb;                 /* messages                             */
 DFAFILE *room_db;                  /* data bases: rooms                    */
 DFAFILE *user_db;                  /*   users, descriptions, news, regions */
 DFAFILE *env_db;                   /*   "environment": notes by key        */
-INT input_length;
-GBOOL screen_pause;
+INT input_length; /* Configured maximum length of Hotel input. */
+GBOOL screen_pause; /* Screen pause option used for Hotel output. */
 CHAR *key_textvar;                 /* text variables, files in long        */
 CHAR *key_textfile;                /*   descriptions                       */
 CHAR *key_seeinv;                  /* see invisible users                  */
 INT reflow_column;                 /* width of descriptions, 0=as they are */
 VOID *rooms;                       /* the rooms in memory                  */
 VOID *options;                     /* every user                           */
-struct guest *guests;
-struct region *regions;
+struct guest *guests; /* Per-channel Hotel guest state. */
+struct region *regions; /* Region definitions loaded from the Hotel database. */
 struct room *room;                 /* current user: room                   */
-struct info *info;
-struct guest *guest;
-struct options *opts;
+struct info *info; /* In-memory metadata for the current room. */
+struct guest *guest; /* Hotel state of the channel currently selected. */
+struct options *opts; /* Saved options for the channel currently selected. */
 struct room *known;                /* what room_name() found               */
-LONG all_users[NMASK];
+LONG all_users[NMASK]; /* Mask covering the channels available to the Hotel. */
 LONG findusers[NMASK];             /* findmask is usually this             */
 LONG find_all;                     /* found: EVERYONE, ALLBUT              */
 LONG found[NMASK];                 /* users found                          */
@@ -163,70 +163,73 @@ INT nmask;                         /* numbers in a mask that are needed    */
 LONG ascii_ok[8];                  /* codes that "[nnn]" may make          */
 GBOOL masque_check;                /* may no masquerade name be a user-id? */
 CHAR *global_types;                /* types of all rooms                   */
-INT max_rooms;
-INT max_regions;
+INT max_rooms; /* Configured capacity of the Hotel room table. */
+INT max_regions; /* Configured capacity of the Hotel region table. */
 INT knock_wait;                    /* seconds between knocks               */
 INT inout_wait;                    /*   leaving the hotel                  */
 INT credit_rate;
-INT talk_color;
+INT talk_color; /* Default color for room conversation. */
 GBOOL talk_own;                    /* Original: isn't used                 */
 INT scream_wait;                   /* before one can come back             */
 INT news_days;                     /* how long news are kept               */
 GBOOL color_messages;              /* color codes in enter/exit messages   */
 CHAR *key_colormsg;
-GBOOL global_cmds;
-GBOOL global_colors;
+GBOOL global_cmds; /* Whether Hotel commands work outside the module. */
+GBOOL global_colors; /* Whether Hotel color commands are available globally. */
 CHAR *glo_scan;                    /* the global commands                  */
 CHAR *glo_page;
 CHAR *glo_repage;
 CHAR *glo_help;
 CHAR *glo_color;
 GBOOL lock_private;                /* Original: never set                  */
-CHAR *key_access;
-CHAR *key_manager;
+CHAR *key_access; /* Key required to enter the Hotel. */
+CHAR *key_manager; /* Key required for Hotel manager access. */
 CHAR *key_look;                    /* look into locked rooms               */
-CHAR *key_staff;
-CHAR *key_banish;
-CHAR *key_capture;
-CHAR *key_mscan;
-CHAR *key_pasystem;
-CHAR *key_news;
+CHAR *key_staff; /* Key identifying Hotel staff accounts. */
+CHAR *key_banish; /* Key required to use the banish command. */
+CHAR *key_capture; /* Key required to use the capture command. */
+CHAR *key_mscan; /* Key required to use the manager scan. */
+CHAR *key_pasystem; /* Key required to use the public address system. */
+CHAR *key_news; /* Access key for the newsflash command. */
 CHAR *key_glocolor;
 CHAR *key_colorown;
 CHAR *key_gloscan;
 CHAR *key_glopage;
 CHAR *key_glohelp;
-CHAR *key_yell;
+CHAR *key_yell; /* Key required to yell across rooms. */
 CHAR *private_name;                /* "%s's room"                          */
-CHAR talk_prefix;
-CHAR direct_prefix;
-CHAR whisper_prefix;
-CHAR *hotel_name;
-CHAR *hotel_name2;
-CHAR *news_file;
+CHAR talk_prefix; /* Text prepended to room conversation. */
+CHAR direct_prefix; /* Prefix for speech addressed to selected guests. */
+CHAR whisper_prefix; /* Prefix used for private whispers. */
+CHAR *hotel_name; /* Primary display name of the Hotel. */
+CHAR *hotel_name2; /* Alternate display name of the Hotel. */
+CHAR *news_file; /* File used by the newsflash editor. */
 INT sleep_secs;                    /* "scan" shows who does nothing        */
-CHAR *unknown_room;
-CHAR *main_room;
-INT mask_size;
+CHAR *unknown_room; /* Fallback text for a room the user cannot identify. */
+CHAR *main_room; /* Configured main room for entering the Hotel. */
+INT mask_size; /* Storage size of a Hotel channel mask. */
 INT last_seen;                     /* what count_in_room() found last      */
 USHORT start_time;                 /* when the BBS was started             */
 USHORT start_date;
 struct room *import_room;          /* room that is imported                */
 
+/* The activation number goes in here. */
 VOID
-scramble(                          /* the activation number goes in here   */
+scramble(
 ULONG *number)
 {
      *number=*number*ACTSTEP+ACTPLUS;
 }
 
+/* Mark the start of the Hotel room routines. */
 VOID EXPORT
 room_funcs(VOID)
 {
 }
 
+/* ANSI sequence of a color 1-15. */
 CHAR *
-color_code(                        /* ANSI sequence of a color 1-15        */
+color_code(
 INT color)
 {
      static CHAR bright[]="\x1b[0;1;37m";
@@ -244,8 +247,9 @@ INT color)
      return(dark);
 }
 
+/* How many others are there? */
 INT
-count_in_room(                     /* how many others are there?           */
+count_in_room(
 INT user,
 struct room *rm)
 {
@@ -269,18 +273,19 @@ struct room *rm)
      return(n);
 }
 
+/* What the user sees. */
 GBOOL
-show_room(                         /* what the user sees                   */
+show_room(
 INT index,                         /*   -1=the current one                 */
 INT how)                           /*   0=has come in, 1=looks, -1=short   */
 {
      INT seen;
      INT first;
      INT last;
-     SHORT here;
+     SHORT here; /* Whether the viewer is standing in the displayed room. */
      SHORT flags;
-     struct room *rm;
-     struct info *inf;
+     struct room *rm; /* Room whose details will be displayed. */
+     struct info *inf; /* In-memory metadata for the displayed room. */
      INT i;
      INT n;
 
@@ -409,8 +414,9 @@ INT how)                           /*   0=has come in, 1=looks, -1=short   */
      return(1);
 }
 
+/* Name of a room; "known" is the room. */
 CHAR *
-room_name(                         /* name of a room; "known" is the room  */
+room_name(
 USHORT number,                     /*   NULL=there is none                 */
 SHORT tell)
 {
@@ -441,8 +447,9 @@ SHORT tell)
      return(NULL);
 }
 
+/* Only digits? */
 GBOOL
-is_number(                         /* only digits?                         */
+is_number(
 CHAR *text)
 {
      if (text == NULL) {
@@ -456,8 +463,9 @@ CHAR *text)
      return(1);
 }
 
+/* Number of a room by name or number. */
 USHORT
-room_number(                       /* number of a room by name or number   */
+room_number(
 CHAR *name,                        /*   "*"=private room of the user       */
 SHORT tell)                        /*   0=there is none                    */
 {
@@ -508,8 +516,9 @@ SHORT tell)                        /*   0=there is none                    */
      return(0);
 }
 
+/* Find place in memory for a room. */
 INT
-free_room(VOID)                    /* find place in memory for a room      */
+free_room(VOID)
 {
      INT i;
      INT number;
@@ -540,8 +549,9 @@ free_room(VOID)                    /* find place in memory for a room      */
      return(-1);
 }
 
+/* Read a room, returns its index. */
 INT
-load_room(                         /* read a room, returns its index       */
+load_room(
 CHAR *name,                        /*   -1=no place, -2=there is none      */
 USHORT number)                     /*   if there is no name                */
 {
@@ -601,13 +611,15 @@ USHORT number)                     /*   if there is no name                */
      return(n);
 }
 
+/* Mark the start of the Hotel room creation routines. */
 VOID EXPORT
 hotel_newroom_funcs(VOID)
 {
 }
 
+/* Remove a room and update its connections when deletion is permitted. */
 GBOOL
-delete_room(                       /* 0=not possible                       */
+delete_room(
 struct room *rm)
 {
      static CHAR key[60];
@@ -674,8 +686,9 @@ struct room *rm)
      return(1);
 }
 
+/* Flags of version 1.x are types now. */
 VOID
-convert_flags(                     /* flags of version 1.x are types now   */
+convert_flags(
 struct room *rm)
 {
      if (rm != NULL) {
@@ -705,6 +718,8 @@ struct room *rm)
      }
 }
 
+/* Persist a Hotel room and optionally recheck whether its occupants may
+ * remain. */
 VOID
 save_room(
 struct room *rm,
@@ -736,8 +751,9 @@ SHORT check)                       /*   may the users there still be there?*/
      }
 }
 
+/* What a new room is like. */
 VOID
-default_room(                      /* what a new room is like              */
+default_room(
 struct room *rm,
 SHORT private)
 {
@@ -764,8 +780,9 @@ SHORT private)
      rstmbk();
 }
 
+/* The first room. */
 USHORT
-new_lobby(VOID)                    /* the first room                       */
+new_lobby(VOID)
 {
      struct room *rm;
 
@@ -785,8 +802,9 @@ new_lobby(VOID)                    /* the first room                       */
      return(rm->number);
 }
 
+/* A private room for a user, 0=no. */
 USHORT
-new_private(                       /* a private room for a user, 0=no      */
+new_private(
 CHAR *userid)
 {
      INT tries;
@@ -839,11 +857,13 @@ CHAR *userid)
      return(rm->number);
 }
 
+/* Mark the start of the Hotel region routines. */
 VOID EXPORT
 region_funcs(VOID)
 {
 }
 
+/* Load the Hotel's region table from its database. */
 VOID
 load_regions(VOID)
 {
@@ -874,8 +894,9 @@ load_regions(VOID)
      } while (dfaAcqGT(vdatmp,vdatmp,0));
 }
 
+/* Find its region and add-ons. */
 VOID
-init_room(                         /* find its region and add-ons          */
+init_room(
 INT index)                         /*   -1=all rooms                       */
 {
      struct room *rm;
@@ -912,8 +933,9 @@ cmd1_funcs(VOID)
 {
 }
 
+/* Check whether the guest can leave and process the departure. */
 GBOOL
-leave_hotel(VOID)                  /* 0=not allowed                        */
+leave_hotel(VOID)
 {
      if (guest->captured) {
           prfmsg(CAPTNOES);
@@ -932,6 +954,7 @@ leave_hotel(VOID)                  /* 0=not allowed                        */
      return(1);
 }
 
+/* Move the caller through a directional exit from the current room. */
 GBOOL
 go_direction(
 INT direction)
@@ -950,8 +973,9 @@ INT direction)
      return(1);
 }
 
+/* Go to the room of another user. */
 GBOOL
-cmd_join(                          /* go to the room of another user       */
+cmd_join(
 CHAR *name)
 {
      HotelSetFindMask(NULL,0,0);
@@ -984,8 +1008,9 @@ CHAR *name)
      return(1);
 }
 
+/* Who is where? */
 GBOOL
-cmd_scan(VOID)                     /* who is where?                        */
+cmd_scan(VOID)
 {
      INT number;
      INT how;
@@ -1076,8 +1101,9 @@ cmd_scan(VOID)                     /* who is where?                        */
      return(1);
 }
 
+/* Everything, for staff. */
 GBOOL
-cmd_mscan(VOID)                    /* everything, for staff                */
+cmd_mscan(VOID)
 {
      struct region *region;
      SHORT told;
@@ -1140,6 +1166,7 @@ cmd_mscan(VOID)                    /* everything, for staff                */
      return(1);
 }
 
+/* List the room keys available to the caller. */
 GBOOL
 cmd_showkeys(VOID)
 {
@@ -1168,8 +1195,9 @@ cmd_showkeys(VOID)
      return(1);
 }
 
+/* What only some users in the room hear. */
 VOID
-cmd_whisper(                       /* what only some users in the room hear*/
+cmd_whisper(
 CHAR *text)
 {
      CHAR *whole;
@@ -1244,8 +1272,9 @@ CHAR *text)
      }
 }
 
+/* Say something to some users. */
 VOID
-cmd_direct(                        /* say something to some users          */
+cmd_direct(
 CHAR *text)
 {
      CHAR *whole;
@@ -1319,8 +1348,9 @@ CHAR *text)
      }
 }
 
+/* Don't hear a user, or again. */
 GBOOL
-cmd_forget(                        /* don't hear a user, or again          */
+cmd_forget(
 CHAR *name,
 SHORT forget)
 {
@@ -1344,6 +1374,7 @@ SHORT forget)
      return(1);
 }
 
+/* Grant or withdraw a user's invitation to the current room. */
 VOID
 cmd_invite(
 CHAR *name,
@@ -1395,8 +1426,9 @@ SHORT invite)                      /*   0=no longer                        */
      }
 }
 
+/* Short description of the room. */
 GBOOL
-cmd_describe(                      /* short description of the room        */
+cmd_describe(
 CHAR *text)
 {
      if (!(guest->flags&MAYDESC)) {
@@ -1415,8 +1447,9 @@ CHAR *text)
      return(1);
 }
 
+/* Edit the long one. */
 GBOOL
-cmd_longdesc(VOID)                 /* edit the long one                    */
+cmd_longdesc(VOID)
 {
      if (!(guest->flags&MAYDESC)) {
           prfmsg(CMDDENY);
@@ -1440,6 +1473,7 @@ cmd_longdesc(VOID)                 /* edit the long one                    */
      return(1);
 }
 
+/* Remove the room's stored long description. */
 GBOOL
 clear_longdesc(VOID)
 {
@@ -1459,6 +1493,7 @@ clear_longdesc(VOID)
      return(1);
 }
 
+/* Handle a request to move directly to a named or numbered room. */
 VOID
 cmd_goto(
 CHAR *name)
@@ -1479,6 +1514,7 @@ CHAR *name)
      }
 }
 
+/* Give or take a user's key to the current room. */
 GBOOL
 cmd_givekey(
 CHAR *name,
@@ -1552,6 +1588,7 @@ SHORT give)                        /*   0=take it                          */
      return(1);
 }
 
+/* Create a new shared Hotel room. */
 VOID
 cmd_newroom(VOID)
 {
@@ -1599,8 +1636,9 @@ cmd_newroom(VOID)
      prfmsg(RMCREATD);
 }
 
+/* New private room for a user. */
 GBOOL
-cmd_newproom(                      /* new private room for a user          */
+cmd_newproom(
 CHAR *userid)
 {
      INT i;
@@ -1639,13 +1677,14 @@ CHAR *userid)
      return(1);
 }
 
+/* Connect an exit from the current room to the requested destination. */
 GBOOL
-cmd_connect(                       /* "connect north lobby"                */
+cmd_connect(
 SHORT connect)                     /*   0=disconnect                       */
 {
-     INT exit;
+     INT exit; /* Direction whose connection will change. */
      INT i;
-     struct room *rm;
+     struct room *rm; /* Room resolved as the target of the connection. */
      CHAR *name;
 
      if (!(guest->flags&MAYCONN)) {
@@ -1692,8 +1731,9 @@ SHORT connect)                     /*   0=disconnect                       */
      return(1);
 }
 
+/* Next room of the directory. */
 SHORT
-dir_cycle(                         /* next room of the directory           */
+dir_cycle(
 SHORT stop)
 {
      struct room *rm;
@@ -1756,8 +1796,9 @@ SHORT stop)
      return(0);
 }
 
+/* List the rooms: "dir 100", "dir s",. */
 GBOOL
-cmd_dir(                           /* list the rooms: "dir 100", "dir s",  */
+cmd_dir(
 SHORT all)                         /*   "dir keys"; also closed ones       */
 {
      CHAR *cp;
@@ -1802,6 +1843,7 @@ SHORT all)                         /*   "dir keys"; also closed ones       */
      return(1);
 }
 
+/* Dispatch the Hotel editing command. */
 GBOOL
 cmd_edit(VOID)
 {
@@ -1810,13 +1852,15 @@ cmd_edit(VOID)
      return(1);
 }
 
+/* Restrict a named user's access to the current room for a specified
+ * time. */
 GBOOL
-cmd_banish(VOID)                   /* "banish 3600 joe"                    */
+cmd_banish(VOID)
 {
-     LONG until;
+     LONG until; /* Expiry time for the room ban. */
      CHAR *name;
      INT seen;
-     INT secs;
+     INT secs; /* Requested duration of the ban in seconds. */
 
      secs=atoi(margv[1]);
      if (secs <= 0 || margc < 3) {
@@ -1851,6 +1895,7 @@ cmd_banish(VOID)                   /* "banish 3600 joe"                    */
      return(1);
 }
 
+/* Restore a user's access to the current room. */
 GBOOL
 cmd_unbanish(VOID)
 {
@@ -1879,6 +1924,7 @@ cmd_unbanish(VOID)
      return(1);
 }
 
+/* Handle the command to remove a Hotel room. */
 VOID
 cmd_destroy(
 CHAR *name)
@@ -1893,8 +1939,9 @@ CHAR *name)
      }
 }
 
+/* Write the next room to the file. */
 SHORT
-export_cycle(                      /* write the next room to the file      */
+export_cycle(
 SHORT stop)
 {
      USHORT number;
@@ -1979,8 +2026,9 @@ SHORT stop)
      return(0);
 }
 
+/* Write all rooms to a text file. */
 GBOOL
-cmd_export(VOID)                   /* write all rooms to a text file       */
+cmd_export(VOID)
 {
      CHAR *name;
 
@@ -2005,8 +2053,9 @@ cmd_export(VOID)                   /* write all rooms to a text file       */
      return(1);
 }
 
+/* Read the next room from the file. */
 SHORT
-import_cycle(                      /* read the next room from the file     */
+import_cycle(
 SHORT stop)
 {
      INT nholder;
@@ -2189,8 +2238,9 @@ SHORT stop)
      return(0);
 }
 
+/* Start importing room definitions from a file. */
 GBOOL
-cmd_import(VOID)                   /* "import /over file"                  */
+cmd_import(VOID)
 {
      CHAR *name;
 
@@ -2223,8 +2273,9 @@ cmd_import(VOID)                   /* "import /over file"                  */
      return(1);
 }
 
+/* Find a visible guest and show their description. */
 GBOOL
-look_user(                         /* 0=there is none                      */
+look_user(
 CHAR *name)
 {
      CHAR *cp;
@@ -2251,8 +2302,9 @@ CHAR *name)
      return(1);
 }
 
+/* At a user, into a room or direction. */
 GBOOL
-cmd_look(VOID)                     /* at a user, into a room or direction  */
+cmd_look(VOID)
 {
      CHAR *name;
      INT i;
@@ -2314,8 +2366,9 @@ cmd_look(VOID)                     /* at a user, into a room or direction  */
      return(1);
 }
 
+/* Set or report the caller's Hotel manager mode. */
 GBOOL
-cmd_manager(VOID)                  /* "manager on"                         */
+cmd_manager(VOID)
 {
      if (margc != 1) {
           if (sameas(margv[1],"on")) {
@@ -2336,8 +2389,9 @@ cmd_manager(VOID)                  /* "manager on"                         */
      return(1);
 }
 
+/* Drives the other sex out of the room. */
 GBOOL
-cmd_scream(VOID)                   /* drives the other sex out of the room */
+cmd_scream(VOID)
 {
      CHAR sex;
 
@@ -2380,8 +2434,9 @@ cmd_scream(VOID)                   /* drives the other sex out of the room */
      return(1);
 }
 
+/* Types of the room. */
 GBOOL
-cmd_types(                         /* types of the room                    */
+cmd_types(
 SHORT add)                         /*   0=remove                           */
 {
      INT i;
@@ -2413,6 +2468,7 @@ SHORT add)                         /*   0=remove                           */
      return(1);
 }
 
+/* List the room types registered with the Hotel. */
 GBOOL
 cmd_showtypes(VOID)
 {
@@ -2421,6 +2477,7 @@ cmd_showtypes(VOID)
      return(1);
 }
 
+/* List the games available through Hotel add-ons. */
 GBOOL
 cmd_games(VOID)
 {
@@ -2436,6 +2493,7 @@ cmd_games(VOID)
      return(1);
 }
 
+/* Toggle the current room's deadbolt and announce the change. */
 GBOOL
 cmd_deadbolt(VOID)
 {
@@ -2462,13 +2520,16 @@ cmd_deadbolt(VOID)
      return(1);
 }
 
+/* Mark the start of the second group of Hotel command handlers
+ * routines. */
 VOID EXPORT
 cmd2_funcs(VOID)
 {
 }
 
+/* Set the current room's knock policy or knock at another room. */
 GBOOL
-cmd_knock(                         /* "knock on", "knock off", "knock 12"  */
+cmd_knock(
 CHAR *where)
 {
      INT i;
@@ -2522,8 +2583,9 @@ CHAR *where)
      return(1);
 }
 
+/* Bring a user here and keep them. */
 GBOOL
-cmd_capture(                       /* bring a user here and keep them      */
+cmd_capture(
 SHORT capture)                     /*   0=let them go                      */
 {
      CHAR *name;
@@ -2568,8 +2630,9 @@ SHORT capture)                     /*   0=let them go                      */
      return(1);
 }
 
+/* And "public". */
 GBOOL
-cmd_private(VOID)                  /* and "public"                         */
+cmd_private(VOID)
 {
      if (!sameas(usaptr->userid,room->owner)) {
           prfmsg(PUBLNOWN);
@@ -2587,8 +2650,9 @@ cmd_private(VOID)                  /* and "public"                         */
      return(1);
 }
 
+/* For everybody in the hotel. */
 GBOOL
-cmd_pasystem(VOID)                 /* for everybody in the hotel           */
+cmd_pasystem(VOID)
 {
      CHAR *text;
 
@@ -2600,8 +2664,9 @@ cmd_pasystem(VOID)                 /* for everybody in the hotel           */
      return(1);
 }
 
+/* For everybody in the region. */
 GBOOL
-cmd_yell(VOID)                     /* for everybody in the region          */
+cmd_yell(VOID)
 {
      CHAR *text;
 
@@ -2617,8 +2682,9 @@ cmd_yell(VOID)                     /* for everybody in the region          */
      return(1);
 }
 
+/* New owner; also gets the answers of. */
 GBOOL
-cmd_chown(VOID)                    /* new owner; also gets the answers of  */
+cmd_chown(VOID)
 {                                  /*   hdluid()'s questions               */
      CHAR *name;
      CHAR *userid;
@@ -2658,8 +2724,9 @@ cmd_chown(VOID)                    /* new owner; also gets the answers of  */
      return(1);
 }
 
+/* What isn't a command. */
 GBOOL
-talk(VOID)                         /* what isn't a command                 */
+talk(VOID)
 {
      CHAR *text;
 
@@ -2680,8 +2747,9 @@ talk(VOID)                         /* what isn't a command                 */
      return(1);
 }
 
+/* Set the caller's paging preference or send a page to another user. */
 GBOOL
-cmd_page(                          /* "page on", "page off", "page joe:hi" */
+cmd_page(
 CHAR *text)
 {
      INT n;
@@ -2755,8 +2823,9 @@ CHAR *text)
      return(1);
 }
 
+/* To the same users again. */
 GBOOL
-cmd_repage(                        /* to the same users again              */
+cmd_repage(
 CHAR *text)
 {
      CHAR names[348]="";
@@ -2782,8 +2851,9 @@ CHAR *text)
      return(cmd_page(names));
 }
 
+/* Dispatch the newsflash command to its browsing or editing operation. */
 GBOOL
-cmd_newsflash(VOID)                /* "newsflash", "newsflash list"...     */
+cmd_newsflash(VOID)
 {
      INT i;
      INT last;
@@ -2881,8 +2951,9 @@ cmd_newsflash(VOID)                /* "newsflash", "newsflash list"...     */
      return(1);
 }
 
+/* The exits of this room. */
 GBOOL
-cmd_map(VOID)                      /* the exits of this room               */
+cmd_map(VOID)
 {
      CHAR *cp;
      INT n;
@@ -2943,8 +3014,9 @@ cmd_map(VOID)                      /* the exits of this room               */
      return(1);
 }
 
+/* List, delete, new, edit. */
 GBOOL
-cmd_region(VOID)                   /* list, delete, new, edit              */
+cmd_region(VOID)
 {
      INT i;
      INT empty;
@@ -3003,6 +3075,7 @@ cmd_region(VOID)                   /* list, delete, new, edit              */
      return(1);
 }
 
+/* Validate and save a new name for the current room. */
 GBOOL
 cmd_rename(VOID)
 {
@@ -3030,8 +3103,9 @@ cmd_rename(VOID)
      return(1);
 }
 
+/* This is the user's private room. */
 GBOOL
-cmd_setstar(VOID)                  /* this is the user's private room      */
+cmd_setstar(VOID)
 {
      opts->starroom=guest->room;
      save_options(usrnum);
@@ -3039,8 +3113,9 @@ cmd_setstar(VOID)                  /* this is the user's private room      */
      return(1);
 }
 
+/* Display or change the current room's command-access keys. */
 GBOOL
-cmd_roomkeys(VOID)                 /* "roomkeys enter demo"                */
+cmd_roomkeys(VOID)
 {
      if (margc == 1) {
           prfmsg(RKEYSARE,room->deskey,room->entkey,room->invkey,room->givkey,room->prvkey,room->knokey,room->conkey);
@@ -3088,8 +3163,9 @@ cmd_roomkeys(VOID)                 /* "roomkeys enter demo"                */
           return(1);                    \
      }
 
+/* Print help for the requested Hotel topic if it is recognized. */
 GBOOL
-help_topic(                        /* 0=there is no such topic             */
+help_topic(
 CHAR *topic)
 {
      HELPON("?",HELPHELP);
@@ -3268,8 +3344,9 @@ CHAR *topic)
           return(1);                    \
      }
 
+/* What a user in a room typed. */
 GBOOL
-command(VOID)                      /* what a user in a room typed          */
+command(VOID)
 {                                  /*   0=leaves the hotel                 */
      CHAR *cp;
      INT direction;
@@ -3640,8 +3717,9 @@ command(VOID)                      /* what a user in a room typed          */
      return(1);
 }
 
+/* What module is this? */
 SHORT EXPORT
-anxversion__me(                    /* what module is this?                 */
+anxversion__me(
 struct anxversion *answer)
 {
      if (answer == NULL) {
@@ -3662,8 +3740,9 @@ struct anxversion *answer)
      return(1);
 }
 
+/* Another module wants something. */
 INT EXPORT
-anxrequest__me(                    /* another module wants something       */
+anxrequest__me(
 INT what,
 VOID *answer)
 {
@@ -3691,8 +3770,9 @@ VOID *answer)
      }
 }
 
+/* Read the options (again). */
 VOID EXPORT
-reload__anxhotel(VOID)             /* read the options (again)             */
+reload__anxhotel(VOID)
 {
      static SHORT loaded=FALSE;
      CHAR *cp;
@@ -3818,8 +3898,9 @@ reload__anxhotel(VOID)             /* read the options (again)             */
      rstmbk();
 }
 
+/* Initialize this module. */
 VOID EXPORT
-init__anxhotel(VOID)               /* initialize this module               */
+init__anxhotel(VOID)
 {
      INT i;
 
@@ -3890,8 +3971,9 @@ init__anxhotel(VOID)               /* initialize this module               */
             global_cmds ? "ON" : "OFF",global_cmds && global_colors ? "ON" : "OFF");
 }
 
+/* User logon supplemental routine. */
 GBOOL
-hotel_logon(VOID)                  /* user logon supplemental routine      */
+hotel_logon(VOID)
 {
      static SHORT lobby=FALSE;     /*   was it looked for?                 */
      SHORT colors;
@@ -3942,8 +4024,9 @@ hotel_logon(VOID)                  /* user logon supplemental routine      */
      return(0);
 }
 
+/* Hangup (lost carrier) routine. */
 VOID
-hotel_hangup(VOID)                 /* hangup (lost carrier) routine        */
+hotel_hangup(VOID)
 {
      INT i;
      INT j;
@@ -3980,8 +4063,9 @@ hotel_hangup(VOID)                 /* hangup (lost carrier) routine        */
      }
 }
 
+/* Finish-up (sys shutdown) routine. */
 VOID
-hotel_finish(VOID)                 /* finish-up (sys shutdown) routine     */
+hotel_finish(VOID)
 {
      clsmsg(hotel_mb);
      dfaClose(room_db);
@@ -3989,8 +4073,9 @@ hotel_finish(VOID)                 /* finish-up (sys shutdown) routine     */
      dfaClose(env_db);
 }
 
+/* Delete-account routine. */
 VOID
-hotel_delete(                      /* delete-account routine               */
+hotel_delete(
 CHAR *userid)
 {
      dfaSetBlk(user_db);
@@ -4010,8 +4095,9 @@ CHAR *userid)
      dfaRstBlk();
 }
 
+/* Status-input routine: runs the. */
 VOID
-hotel_status(VOID)                 /* status-input routine: runs the       */
+hotel_status(VOID)
 {                                  /*   function of HotelCaptureCycles()   */
      if (status == CYCLE) {
           if (guests[usrnum].cycle != NULL) {
@@ -4029,8 +4115,9 @@ hotel_status(VOID)                 /* status-input routine: runs the       */
      }
 }
 
+/* Our variables for this user. */
 VOID
-switch_user(                       /* our variables for this user          */
+switch_user(
 INT user)
 {
      if (user < 0 || user > nterms) {
@@ -4061,8 +4148,9 @@ INT user)
      }
 }
 
+/* Page othusn: 0=can't. */
 GBOOL
-page_user(                         /* page othusn: 0=can't                 */
+page_user(
 SHORT client)                      /*   may a Worldgroup client show it?   */
 {
      CHAR *text;
@@ -4081,13 +4169,15 @@ SHORT client)                      /*   may a Worldgroup client show it?   */
      return(rc);
 }
 
+/* Mark the start of the global command routines. */
 VOID EXPORT
 global_funcs(VOID)
 {
 }
 
+/* Outside of the hotel, too. */
 INT
-global_command(VOID)               /* outside of the hotel, too            */
+global_command(VOID)
 {
      CHAR *cp;
      SHORT again;
@@ -4190,8 +4280,9 @@ text_vars(VOID)
 {
 }
 
+/* Color of what they say. */
 CHAR *
-var_ucolor(VOID)                   /* color of what they say               */
+var_ucolor(VOID)
 {
      INT color;
 
@@ -4202,6 +4293,7 @@ var_ucolor(VOID)                   /* color of what they say               */
      return(color_code(color));
 }
 
+/* Return the other user's ANSI talk color using the default as needed. */
 CHAR *
 var_ocolor(VOID)
 {
@@ -4214,8 +4306,9 @@ var_ocolor(VOID)
      return(color_code(color));
 }
 
+/* Name in masquerade rooms. */
 CHAR *
-var_umasque(VOID)                  /* name in masquerade rooms             */
+var_umasque(VOID)
 {
      CHAR *name;
 
@@ -4223,6 +4316,8 @@ var_umasque(VOID)                  /* name in masquerade rooms             */
      return(*name != '\0' ? name : usaptr->userid);
 }
 
+/* Return the other user's masquerade name, falling back to their user
+ * ID. */
 CHAR *
 var_omasque(VOID)
 {
@@ -4232,30 +4327,35 @@ var_omasque(VOID)
      return(*name != '\0' ? name : uacoff(othusn)->userid);
 }
 
+/* In dark rooms. */
 CHAR *
-var_unumber(VOID)                  /* in dark rooms                        */
+var_unumber(VOID)
 {
      return(l2as(guests[usrnum].number));
 }
 
+/* Format the anonymous number assigned to the other guest. */
 CHAR *
 var_onumber(VOID)
 {
      return(l2as(guests[othusn].number));
 }
 
+/* What they look like. */
 CHAR *
-var_udesc(VOID)                    /* what they look like                  */
+var_udesc(VOID)
 {
      return(OPTIONS(usrnum)->desc);
 }
 
+/* Return the other user's configured description. */
 CHAR *
 var_odesc(VOID)
 {
      return(OPTIONS(othusn)->desc);
 }
 
+/* Return the current guest's region name. */
 CHAR *
 var_uregion(VOID)
 {
@@ -4268,6 +4368,7 @@ var_uregion(VOID)
      return(regions[index].name);
 }
 
+/* Return the name of the other guest's region. */
 CHAR *
 var_oregion(VOID)
 {
@@ -4280,6 +4381,7 @@ var_oregion(VOID)
      return(regions[index].name);
 }
 
+/* Format the current guest's room number subject to region visibility. */
 CHAR *
 var_uroomno(VOID)
 {
@@ -4301,6 +4403,7 @@ var_uroomno(VOID)
      return(l2as(guests[usrnum].room));
 }
 
+/* Format the other guest's room number subject to region visibility. */
 CHAR *
 var_oroomno(VOID)
 {
@@ -4322,6 +4425,7 @@ var_oroomno(VOID)
      return(l2as(guests[othusn].room));
 }
 
+/* Return the current guest's room name subject to region visibility. */
 CHAR *
 var_uroom(VOID)
 {
@@ -4343,6 +4447,7 @@ var_uroom(VOID)
      return(guests[usrnum].rm->name);
 }
 
+/* Return the other guest's room name subject to region visibility. */
 CHAR *
 var_oroom(VOID)
 {
@@ -4364,62 +4469,72 @@ var_oroom(VOID)
      return(guests[othusn].rm->name);
 }
 
+/* Return the primary name configured for the Hotel. */
 CHAR *
 var_hotel(VOID)
 {
      return(hotel_name);
 }
 
+/* Return the alternate name configured for the Hotel. */
 CHAR *
 var_hotel2(VOID)
 {
      return(hotel_name2);
 }
 
+/* The last users found. */
 CHAR *
-var_toname(VOID)                   /* the last users found                 */
+var_toname(VOID)
 {
      return(HotelUserPronoun(-1,0,0,-1));
 }
 
+/* Return a subject pronoun for the last recipients found. */
 CHAR *
 var_tohe(VOID)
 {
      return(HotelUserPronoun(-1,0,0,0));
 }
 
+/* Return an object pronoun for the last recipients found. */
 CHAR *
 var_tohim(VOID)
 {
      return(HotelUserPronoun(-1,0,1,0));
 }
 
+/* Return a possessive pronoun for the last recipients found. */
 CHAR *
 var_tohis(VOID)
 {
      return(HotelUserPronoun(-1,0,2,0));
 }
 
+/* Return the sender's subject pronoun. */
 CHAR *
 var_fromhe(VOID)
 {
      return(HotelUserPronoun(usrnum,2,0,0));
 }
 
+/* Return the sender's object pronoun. */
 CHAR *
 var_fromhim(VOID)
 {
      return(HotelUserPronoun(usrnum,2,1,0));
 }
 
+/* Return the sender's possessive pronoun. */
 CHAR *
 var_fromhis(VOID)
 {
      return(HotelUserPronoun(usrnum,2,2,0));
 }
 
+/* How many there are. */
 CHAR *
-var_rooms(VOID)                    /* how many there are                   */
+var_rooms(VOID)
 {
      static CHAR number[16];
 
@@ -4429,8 +4544,9 @@ var_rooms(VOID)                    /* how many there are                   */
      return(number);
 }
 
+/* Since the hotel was opened. */
 CHAR *
-var_visitors(VOID)                 /* since the hotel was opened           */
+var_visitors(VOID)
 {
      static CHAR number[16];
 
@@ -4447,6 +4563,7 @@ user_funcs(VOID)
 {
 }
 
+/* Insert or update persistent Hotel settings for a user. */
 VOID
 save_options(
 INT user)
@@ -4468,8 +4585,9 @@ INT user)
      dfaRstBlk();
 }
 
+/* For a new user. */
 GBOOL
-default_options(VOID)              /* for a new user                       */
+default_options(VOID)
 {
      setmem(opts,sizeof(struct options),0);
      opts->flags=FULLDESC;
@@ -4479,8 +4597,9 @@ default_options(VOID)              /* for a new user                       */
      return(1);
 }
 
+/* What a user is called. */
 CHAR *
-name_of(                           /* what a user is called                */
+name_of(
 INT user,
 SHORT how)                         /*   1=if in this room, -1=in that room, */
 {                                  /*   0=always the user-id               */
@@ -4503,8 +4622,9 @@ SHORT how)                         /*   1=if in this room, -1=in that room, */
      return(uacoff(user)->userid);
 }
 
+/* Same, or a list of the users found. */
 CHAR *
-guest_name(                        /* same, or a list of the users found   */
+guest_name(
 INT user,                          /*   -1=list                            */
 SHORT how)
 {
@@ -4550,8 +4670,9 @@ SHORT how)
      return(name);
 }
 
+/* Is a user in this room? */
 GBOOL
-is_there(                          /* is a user in this room?              */
+is_there(
 INT user,
 USHORT number)
 {
@@ -4565,8 +4686,9 @@ USHORT number)
 #define NOTUNIQUE -1
 #define FORGOTUS  -2
 
+/* User number, or what's wrong. */
 INT
-find_user(                         /* user number, or what's wrong         */
+find_user(
 CHAR *name,
 INT how)
 {
@@ -4604,15 +4726,16 @@ INT how)
      return(which);
 }
 
+/* Parse a recipient list and select matching Hotel guests. */
 CHAR *
-find_users(                        /* "joe+jim:hi" or "joe hi": the bits   */
+find_users(
 CHAR *names,                       /*   of the users in found[];           */
 INT how)                           /*   returns "hi", NULL=not found       */
 {
      INT n;
-     CHAR *start;
-     CHAR sep;
-     SHORT some;
+     CHAR *start; /* Start of the recipient fragment being parsed. */
+     CHAR sep; /* Delimiter following the current recipient. */
+     SHORT some; /* Whether any recipient has matched so far. */
      CHAR *cp;
      CHAR *end;
      INT i;
@@ -4831,8 +4954,9 @@ usrmov_functions(VOID)
 {
 }
 
+/* Tell the others where a user went. */
 VOID
-left_room(                         /* tell the others where a user went    */
+left_room(
 INT user,
 struct room *rm,                   /*   NULL=where the user is now         */
 INT how)                           /*   direction, TELEPORT or OUTSIDE     */
@@ -4877,8 +5001,9 @@ INT how)                           /*   direction, TELEPORT or OUTSIDE     */
      HotelRoomOutput(rm->number,user);
 }
 
+/* Or where they came from. */
 VOID
-appears(                           /* or where they came from              */
+appears(
 INT user,
 struct room *rm,                   /*   NULL=where the user is now         */
 INT how)                           /*   direction, TELEPORT or OUTSIDE     */
@@ -4923,8 +5048,9 @@ INT how)                           /*   direction, TELEPORT or OUTSIDE     */
      HotelRoomOutput(rm->number,user);
 }
 
+/* User hung up. */
 VOID
-poof(                              /* user hung up                         */
+poof(
 INT user,
 struct room *rm)
 {
@@ -4952,8 +5078,9 @@ struct room *rm)
      HotelRoomOutput(rm->number,user);
 }
 
+/* Is busy with an editor. */
 VOID
-goes_away(                         /* is busy with an editor               */
+goes_away(
 INT user,
 struct room *rm)
 {
@@ -4973,6 +5100,7 @@ struct room *rm)
      HotelRoomOutput(rm->number,user);
 }
 
+/* Announce a guest's return to the room when the guest is visible. */
 VOID
 comes_back(
 INT user,
@@ -4994,8 +5122,9 @@ struct room *rm)
      HotelRoomOutput(rm->number,user);
 }
 
+/* What may a user do in a room? */
 USHORT
-rights(                            /* what may a user do in a room?        */
+rights(
 INT user,
 struct room *rm)
 {
@@ -5081,8 +5210,9 @@ struct room *rm)
      return(may);
 }
 
+/* They have changed. */
 VOID
-check_rights(                      /* they have changed                    */
+check_rights(
 INT user,
 struct room *rm,
 SHORT kick)                        /*   out of the room, if necessary?     */
@@ -5106,18 +5236,19 @@ SHORT kick)                        /*   out of the room, if necessary?     */
      OTHER(old);
 }
 
+/* Move a guest between rooms after checking access and add-on hooks. */
 GBOOL
-move_user(                         /* 0=isn't possible                     */
+move_user(
 INT user,
 USHORT to,
 USHORT from)                       /*   0=comes from outside, teleports    */
 {
-     INT oldindex;
-     INT index;
-     struct room *rm;
-     struct guest *who;
-     USHORT may;
-     INT old;
+     INT oldindex; /* Index of the room being left. */
+     INT index; /* Index of the destination room. */
+     struct room *rm; /* Room record for the destination. */
+     struct guest *who; /* Per-channel state of the guest being moved. */
+     USHORT may; /* Room access flags for the move. */
+     INT old; /* Channel context saved before switching users. */
      INT i;
 
      who=&guests[user];
@@ -5219,8 +5350,9 @@ news_funcs(VOID)
 {
 }
 
+/* Keep what is deleted. */
 VOID
-news_to_file(                      /* keep what is deleted                 */
+news_to_file(
 struct newsrec *news,
 CHAR *what)
 {
@@ -5241,8 +5373,9 @@ CHAR *what)
      fclose(fp);
 }
 
+/* Look up a newsflash by number and display it if present. */
 GBOOL
-show_news(                         /* 0=there is no such                   */
+show_news(
 USHORT number,
 SHORT subject)                     /*   nothing else?                      */
 {
@@ -5280,8 +5413,9 @@ SHORT subject)                     /*   nothing else?                      */
      return(1);
 }
 
+/* What the user hasn't seen. */
 GBOOL
-new_news(                          /* what the user hasn't seen            */
+new_news(
 SHORT quiet)
 {
      USHORT number;
@@ -5317,8 +5451,9 @@ input_funcs(VOID)
 {
 }
 
+/* Check entry requirements and bring the caller into the Hotel. */
 GBOOL
-enter_hotel(                       /* 0=may not                            */
+enter_hotel(
 SHORT quiet)                       /*   no greeting?                       */
 {
      static CHAR notice[]="This copy of HOTELeconference is unregistered, so only users with the\r"
@@ -5399,8 +5534,9 @@ SHORT quiet)                       /*   no greeting?                       */
      return(1);
 }
 
+/* Apply the host profanity checks to the current input. */
 GBOOL
-check_words(VOID)                  /* 0=profanity                          */
+check_words(VOID)
 {
      if (usrptr->pfnacc > 12) {
           byenow(PROFAN3);
@@ -5417,8 +5553,9 @@ check_words(VOID)                  /* 0=profanity                          */
      return(1);
 }
 
+/* Input routine if selected. */
 GBOOL
-hotel_input(VOID)                  /* input routine if selected            */
+hotel_input(VOID)
 {
      static CHAR notice[]="Your Sysop hasn't registered HOTELeconference, so only Sysops are allowed\r"
                           "inside.  If you'd like to try it out, ask them to call Annex to get a\r"
@@ -5475,6 +5612,7 @@ hotel_input(VOID)                  /* input routine if selected            */
      return(1);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

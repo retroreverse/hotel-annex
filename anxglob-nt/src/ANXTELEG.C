@@ -43,22 +43,22 @@ struct telegram {                  /* a record of ANXTELEG.DAT             */
      LONG unread;                  /*   not read yet? (key 2, with "to")   */
      LONG spare1;
      LONG textpos;                 /*   where in the record the text is    */
-     CHAR from[UIDSIZ];
+     CHAR from[UIDSIZ]; /* Sender's account ID. */
      LONG time;                    /*   when it was written                */
      LONG spare2;
      LONG reply;                   /*   number of the one it answers       */
-     CHAR text[TEXTSIZ];
+     CHAR text[TEXTSIZ]; /* Body of the stored telegram. */
 };
 
 struct tokey {                     /* key 1                                */
-     CHAR to[UIDSIZ];
-     LONG number;
+     CHAR to[UIDSIZ]; /* Recipient account ID in the recipient index. */
+     LONG number; /* Message sequence number for the recipient. */
 };
 
 struct newkey {                    /* key 2                                */
-     CHAR to[UIDSIZ];
-     LONG unread;
-     LONG number;
+     CHAR to[UIDSIZ]; /* Recipient account ID in the unread index. */
+     LONG unread; /* Unread flag included in the lookup key. */
+     LONG number; /* Message number included in the unread lookup key. */
 };
 
 struct reader {                    /* for every user                       */
@@ -87,9 +87,9 @@ CHAR *tv_read_command(VOID);
 CHAR *tv_write_command(VOID);
 CHAR *tv_new(VOID);
 
-CHAR dllversion[]="[[[DLLVERSION=1.01]]]";
+CHAR dllversion[]="[[[DLLVERSION=1.01]]]"; /* Embedded DLL version marker. */
 ULONG anxproductid=ACTPRODID;      /* what the activation is for           */
-CHAR anxproduct[]=ACTPRODUCT;
+CHAR anxproduct[]=ACTPRODUCT; /* Product name exposed to the module loader. */
 
 struct module teleg_module={       /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -105,31 +105,33 @@ struct module teleg_module={       /* module interface block               */
 };
 
 LONG next_number=1;                /* number for the next telegram         */
-CHAR *nothing="";
+CHAR *nothing=""; /* Shared empty string. */
 
 INT teleg_state;                   /* our module number                    */
 CHAR *use_key;                     /* key to read telegrams                */
 CHAR *write_key;                   /*   and to write them                  */
-CHAR *read_command;
-CHAR *write_command;
+CHAR *read_command; /* Configured global command for reading telegrams. */
+CHAR *write_command; /* Configured global command for writing telegrams. */
 CHAR *new_text;                    /* text variable: new telegrams         */
 CHAR *no_new_text;                 /*   or none                            */
 HMCVFILE teleg_mb;                 /* messages                             */
-DFAFILE *teleg_dat;
+DFAFILE *teleg_dat; /* Btrieve file holding saved telegrams. */
 struct reader *readers;            /* every user                           */
 CHAR *to_name;                     /* get_name(): name in the command      */
 CHAR *to_text;                     /*   and the text after it              */
 CHAR to_userid[UIDSIZ];            /*   the full name                      */
 
+/* Used by ANXACT.C. */
 VOID
-scramble(                          /* used by ANXACT.C                     */
+scramble(
 ULONG *number)
 {
      *number=(*number^ACTMIX)*ACTSTEP;
 }
 
+/* A line in the log file. */
 SHORT
-write_log(                         /* a line in the log file               */
+write_log(
 CHAR *format,
 ...)
 {
@@ -155,8 +157,9 @@ CHAR *format,
 
 ANXPRODVERSION("Annex Telegrams",VERSION)
 
+/* Another module wants something. */
 INT EXPORT
-anxrequest__me(                    /* another module wants something       */
+anxrequest__me(
 INT what,
 VOID *answer)
 {
@@ -183,6 +186,7 @@ VOID *answer)
      }
 }
 
+/* Release the options allocated from the module's message catalog. */
 VOID
 free_options(VOID)
 {
@@ -194,8 +198,9 @@ free_options(VOID)
      galfree(no_new_text);
 }
 
+/* Read the options, at any time. */
 VOID EXPORT
-reload__anxteleg(VOID)             /* read the options, at any time        */
+reload__anxteleg(VOID)
 {
      static GBOOL loaded=FALSE;
 
@@ -221,13 +226,15 @@ reload__anxteleg(VOID)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* When all modules are there. */
 VOID
-teleg_started(VOID)                /* when all modules are there           */
+teleg_started(VOID)
 {
 }
 
+/* Start, also when loaded again. */
 SHORT EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 SHORT again)
 {
      if (!anxLoaderInit() && again) {
@@ -264,6 +271,7 @@ SHORT again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 VOID EXPORT
 init__anxteleg(VOID)
 {
@@ -271,8 +279,9 @@ init__anxteleg(VOID)
      anxreload__me(0);
 }
 
+/* Finish. */
 SHORT EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 SHORT forgood)
 {
      INT i;
@@ -294,14 +303,16 @@ SHORT forgood)
      return(1);
 }
 
+/* Release the telegram resources at host shutdown. */
 VOID
 teleg_finish(VOID)
 {
      anxunload__me(0);
 }
 
+/* Get one: is there such a telegram? */
 SHORT
-find_telegram(                     /* get one: is there such a telegram?   */
+find_telegram(
 struct telegram *tg,               /*   where to put it, NULL=key only     */
 CHAR *userid,                      /*   whose, NULL=the current user's     */
 LONG number,
@@ -359,8 +370,9 @@ INT which)
      return(found);
 }
 
+/* Write one, new or changed. */
 VOID
-save_telegram(                     /* write one, new or changed            */
+save_telegram(
 struct telegram *tg)
 {
      if (tg == NULL) {
@@ -379,6 +391,7 @@ struct telegram *tg)
      dfaRstBlk();
 }
 
+/* Remove the selected telegram from the store. */
 SHORT
 delete_telegram(
 LONG number)
@@ -394,8 +407,9 @@ LONG number)
      return(done);
 }
 
+/* An empty one from the current user. */
 VOID
-new_telegram(                      /* an empty one from the current user   */
+new_telegram(
 struct telegram *tg)
 {
      if (tg == NULL) {
@@ -409,8 +423,9 @@ struct telegram *tg)
      stzcpy(tg->from,usaptr->userid,UIDSIZ);
 }
 
+/* Write one from the current user. */
 SHORT
-send_telegram(                     /* write one from the current user      */
+send_telegram(
 CHAR *userid,
 CHAR *text,
 LONG reply)                        /*   number of the one this answers     */
@@ -440,25 +455,29 @@ LONG reply)                        /*   number of the one this answers     */
      return(1);
 }
 
+/* Mark the start of the module's text-variable routines. */
 VOID EXPORT
-tvars_start(VOID)                  /* the text variables                   */
+tvars_start(VOID)
 {
 }
 
+/* Return the configured command for reading telegrams. */
 CHAR *
 tv_read_command(VOID)
 {
      return(read_command);
 }
 
+/* Return the configured command for writing telegrams. */
 CHAR *
 tv_write_command(VOID)
 {
      return(write_command);
 }
 
+/* Does the user have new telegrams? */
 CHAR *
-tv_new(VOID)                       /* does the user have new telegrams?    */
+tv_new(VOID)
 {
      if (find_telegram(NULL,usaptr->userid,0,FIRSTNEW)) {
           return(new_text);
@@ -466,13 +485,15 @@ tv_new(VOID)                       /* does the user have new telegrams?    */
      return(no_new_text);
 }
 
+/* Mark the end of the text-variable routines. */
 VOID EXPORT
 tvars_end(VOID)
 {
 }
 
+/* The telegrams to a user go as well. */
 VOID
-teleg_delete_account(              /* the telegrams to a user go as well   */
+teleg_delete_account(
 CHAR *userid)
 {
      struct telegram *tg=(struct telegram *)vdatmp;
@@ -482,8 +503,9 @@ CHAR *userid)
      }
 }
 
+/* Tell the user about telegrams. */
 INT
-teleg_logon(VOID)                  /* tell the user about telegrams        */
+teleg_logon(VOID)
 {
      static CHAR nag[]="Annex Telegrams is unregistered.  Please register it so all of your users can\renjoy its features!\r";
 
@@ -512,14 +534,16 @@ teleg_logon(VOID)                  /* tell the user about telegrams        */
      return(0);
 }
 
+/* Clear the caller's telegram session on disconnect. */
 VOID
 teleg_hangup(VOID)
 {
      memset(&readers[usrnum],0,sizeof(struct reader));
 }
 
+/* Date and time. */
 CHAR *
-date_text(                         /* date and time                        */
+date_text(
 LONG when)
 {
      static CHAR text[30];
@@ -531,8 +555,9 @@ LONG when)
      return(text);
 }
 
+/* Channel of a user, -1=no, -2=several. */
 INT
-find_online(                       /* channel of a user, -1=no, -2=several */
+find_online(
 CHAR *name,
 SHORT hidden)                      /*   invisible users too?               */
 {
@@ -560,8 +585,9 @@ SHORT hidden)                      /*   invisible users too?               */
      return(found);
 }
 
+/* Parse the recipient and optional message from the telegram command. */
 INT
-get_name(VOID)                     /* "name" or "name:text" in the command */
+get_name(VOID)
 {                                  /*   0=no, 1=only a name, 2=text too    */
      CHAR *cp;
      CHAR *text;
@@ -608,6 +634,7 @@ get_name(VOID)                     /* "name" or "name:text" in the command */
      return(parts);
 }
 
+/* Show the available telegram commands. */
 INT
 show_help(VOID)
 {
@@ -615,8 +642,9 @@ show_help(VOID)
      return(1);
 }
 
+/* The command to write a telegram. */
 INT
-do_write(VOID)                     /* the command to write a telegram      */
+do_write(VOID)
 {
      if (get_name() < 2) {
           prfmsg(SENDHELP);
@@ -626,8 +654,9 @@ do_write(VOID)                     /* the command to write a telegram      */
      return(1);
 }
 
+/* A command at the prompt of the. */
 INT
-do_read(VOID)                      /* a command at the prompt of the       */
+do_read(VOID)
 {                                  /*   reader: 1=done, -1=ask again       */
      struct reader *rd=&readers[usrnum];
      struct telegram *tg=(struct telegram *)vdatmp;
@@ -754,8 +783,9 @@ do_read(VOID)                      /* a command at the prompt of the       */
      return(-1);
 }
 
+/* Is this copy registered? */
 VOID
-tell_vendor(VOID)                  /* is this copy registered?             */
+tell_vendor(VOID)
 {
      if (margc != 2 || !sameas(margv[0],"%s\\r")) {
           return;
@@ -769,8 +799,9 @@ tell_vendor(VOID)                  /* is this copy registered?             */
      outprf(usrnum);
 }
 
+/* Global command handler. */
 INT
-teleg_command(VOID)                /* global command handler               */
+teleg_command(VOID)
 {
      INT rc;
 
@@ -831,6 +862,7 @@ teleg_command(VOID)                /* global command handler               */
      return(rc);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

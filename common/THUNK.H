@@ -15,7 +15,7 @@
 
 struct jumpcode {                  /* what is written over the routine     */
      WORD callind;                 /*   CALL DWORD PTR [target]            */
-     DWORD target;
+     DWORD target; /* +0x02 Address operand of the indirect call. */
      BYTE ret;                     /*   RET                                */
 };
 
@@ -24,8 +24,8 @@ struct jumpcode {                  /* what is written over the routine     */
 struct thunk {
      VOID *oldrou;                 /*   the routine that is replaced       */
      VOID *newrou;                 /*   and the one that replaces it       */
-     BYTE saved[sizeof(struct jumpcode)];
-     BYTE patch[sizeof(struct jumpcode)];
+     BYTE saved[sizeof(struct jumpcode)]; /* Original instruction bytes restored when disabling the thunk. */
+     BYTE patch[sizeof(struct jumpcode)]; /* Replacement instruction bytes installed when enabling the thunk. */
 };
 
 BOOL EXPORT ThunkInOut(struct thunk *thunk,INT in);

@@ -10,8 +10,9 @@
 #include "gcomm.h"
 #include "anxact.h"
 
+/* Leaves the number as it is. */
 VOID
-scramble(                          /* leaves the number as it is           */
+scramble(
 ULONG *number)
 {
      *number=*number;

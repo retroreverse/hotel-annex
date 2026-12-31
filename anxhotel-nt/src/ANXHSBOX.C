@@ -35,9 +35,9 @@ VOID sbox_finish(VOID);
 VOID sbox_hangup(VOID);
 INT sbox_hook(LONG event,SHORT arg,CHAR *text);
 
-CHAR dllversion[]="[[[DLLVERSION=2.00]]]";
+CHAR dllversion[]="[[[DLLVERSION=2.00]]]"; /* Embedded DLL version marker. */
 ULONG anxproductid=0L;             /* what the activation is for: nothing  */
-CHAR anxproduct[]="";
+CHAR anxproduct[]=""; /* Product name exposed to the module loader. */
 
 struct module sbox_module={        /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -67,30 +67,35 @@ CHAR *chat_command;
 CHAR *page_key;                    /*   to page the host                   */
 CHAR *page_command;
 
+/* The text variables. */
 CHAR *
-chathost_text(VOID)                /* the text variables                   */
+chathost_text(VOID)
 {
      return(chat_host);
 }
 
+/* Return the chat topic for template expansion. */
 CHAR *
 chattopic_text(VOID)
 {
      return(chat_topic);
 }
 
+/* Return the chat room name for template expansion. */
 CHAR *
 chatroom_text(VOID)
 {
      return(chat_room ? l2as(chat_room) : "(none)");
 }
 
+/* Return the current guest name for template expansion. */
 CHAR *
 chatname_text(VOID)
 {
      return(chat_name);
 }
 
+/* Return the current chat message for template expansion. */
 CHAR *
 chatmessage_text(VOID)
 {
@@ -101,6 +106,7 @@ ANXVERSION("HOTELeconference SayBox","2.00")
 
 ANXREQUEST
 
+/* Release the options allocated from the module's message catalog. */
 VOID
 free_options(VOID)
 {
@@ -113,8 +119,9 @@ free_options(VOID)
      free(chat_message);
 }
 
+/* Read the options, at any time. */
 VOID EXPORT
-reload__anxhsbox(VOID)             /* read the options, at any time        */
+reload__anxhsbox(VOID)
 {
      static GBOOL loaded=FALSE;
 
@@ -138,8 +145,10 @@ reload__anxhsbox(VOID)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Attach the add-on to the Hotel when loaded and forget its link on
+ * unload. */
 SHORT
-anxdepend__anxhotel(               /* the reloader (un)loaded the hotel    */
+anxdepend__anxhotel(
 SHORT loaded)
 {
      INT events=HOTINPUT|HOTENTER;
@@ -158,8 +167,9 @@ SHORT loaded)
      return(1);
 }
 
+/* Start, also when loaded again. */
 SHORT EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 SHORT again)
 {
      if (!anxLoaderInit() && again) {
@@ -179,6 +189,7 @@ SHORT again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 VOID EXPORT
 init__anxhsbox(VOID)
 {
@@ -186,8 +197,9 @@ init__anxhsbox(VOID)
      anxreload__me(0);
 }
 
+/* Finish. */
 SHORT EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 SHORT forgood)
 {
      free_options();
@@ -204,14 +216,16 @@ SHORT forgood)
      return(1);
 }
 
+/* Release the chat-box resources at host shutdown. */
 VOID
 sbox_finish(VOID)
 {
      anxunload__me(0);
 }
 
+/* Is there a chat? */
 GBOOL
-sbox_logon(VOID)                   /* is there a chat?                     */
+sbox_logon(VOID)
 {
      setmbk(sbox_mb);
      if (hasmkey(KEYLOGON) && chat_room) {
@@ -221,13 +235,15 @@ sbox_logon(VOID)                   /* is there a chat?                     */
      return(FALSE);
 }
 
+/* Clear the caller's chat-box state on disconnect. */
 VOID
 sbox_hangup(VOID)
 {
 }
 
+/* Text with a box around it. */
 VOID
-say_box(                           /* text with a box around it            */
+say_box(
 CHAR *text)
 {
      CHAR saved;
@@ -281,8 +297,9 @@ CHAR *text)
      (*HotelOutput)(4);
 }
 
+/* The command for the box. */
 INT
-sbox_input(VOID)                   /* the command for the box              */
+sbox_input(VOID)
 {
      CHAR *cp;
 
@@ -300,8 +317,9 @@ sbox_input(VOID)                   /* the command for the box              */
      return(1);
 }
 
+/* The command for a chat. */
 INT
-chat_input(                        /* the command for a chat               */
+chat_input(
 SHORT room)
 {
      CHAR *cp;
@@ -342,8 +360,9 @@ SHORT room)
      return(1);
 }
 
+/* The command to page the host. */
 INT
-page_input(VOID)                   /* the command to page the host         */
+page_input(VOID)
 {
      CHAR *cp;
 
@@ -371,8 +390,9 @@ page_input(VOID)                   /* the command to page the host         */
      return(1);
 }
 
+/* Help about the commands. */
 INT
-sbox_help(                         /* help about the commands              */
+sbox_help(
 USHORT what,
 SHORT arg,
 CHAR *topic)
@@ -409,8 +429,9 @@ CHAR *topic)
      return(0);
 }
 
+/* The hotel calls this. */
 INT
-sbox_hook(                         /* the hotel calls this                 */
+sbox_hook(
 LONG event,
 SHORT arg,
 CHAR *text)
@@ -457,6 +478,7 @@ CHAR *text)
      return(0);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

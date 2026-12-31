@@ -23,7 +23,7 @@
 #define NOLEADER  -1
 
 struct follow {                    /* for every user                       */
-     USHORT flags;
+     USHORT flags; /* Whether other users may follow this guest. */
      SHORT leader;                 /*   who he follows                     */
 };
 
@@ -38,9 +38,9 @@ VOID folo_finish(VOID);
 VOID folo_hangup(VOID);
 INT folo_hook(LONG event,SHORT arg,CHAR *text);
 
-CHAR dllversion[]="[[[DLLVERSION=2.00]]]";
+CHAR dllversion[]="[[[DLLVERSION=2.00]]]"; /* Version marker stored in the DLL. */
 ULONG anxproductid=0L;             /* what the activation is for: nothing  */
-CHAR anxproduct[]="";
+CHAR anxproduct[]=""; /* Product label supplied to the loader. */
 
 struct module folo_module={        /* module interface block               */
      "",                           /*   name used to refer to this module  */
@@ -61,14 +61,15 @@ INT folo_handle;                   /* our hook in the hotel                */
 INT hotel_substate;                /* substate while in a room             */
 HMCVFILE folo_mb;                  /* messages                             */
 struct follow *follows;            /* of every user                        */
-CHAR *command;
-CHAR *help_topic;
+CHAR *command; /* Configured command word for following. */
+CHAR *help_topic; /* Configured help topic for the follow command. */
 struct follow *folptr;             /* of the current user                  */
 
 ANXVERSION("HOTELeconference Follow","2.00")
 
 ANXREQUEST
 
+/* Release the options allocated from the module's message catalog. */
 VOID
 free_options(VOID)
 {
@@ -76,8 +77,9 @@ free_options(VOID)
      free(help_topic);
 }
 
+/* Read the options, at any time. */
 VOID EXPORT
-reload__anxhfolo(VOID)             /* read the options, at any time        */
+reload__anxhfolo(VOID)
 {
      static GBOOL loaded=FALSE;
 
@@ -93,11 +95,13 @@ reload__anxhfolo(VOID)             /* read the options, at any time        */
      rstmbk();
 }
 
+/* Attach the add-on to the Hotel when loaded and forget its link on
+ * unload. */
 SHORT
-anxdepend__anxhotel(               /* the reloader (un)loaded the hotel    */
+anxdepend__anxhotel(
 SHORT loaded)
 {
-     INT events=HOTINPUT|HOTEXIT;
+     INT events=HOTINPUT|HOTEXIT; /* Hotel events needed to track follower movement. */
 
      if (!loaded) {
           return(hotel_forget());
@@ -113,8 +117,9 @@ SHORT loaded)
      return(1);
 }
 
+/* Start, also when loaded again. */
 SHORT EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 SHORT again)
 {
      INT i;
@@ -135,6 +140,7 @@ SHORT again)
      return(1);
 }
 
+/* Run the module reload entry point for its initial load. */
 VOID EXPORT
 init__anxhfolo(VOID)
 {
@@ -142,8 +148,9 @@ init__anxhfolo(VOID)
      anxreload__me(0);
 }
 
+/* Finish. */
 SHORT EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 SHORT forgood)
 {
      free(follows);
@@ -156,12 +163,14 @@ SHORT forgood)
      return(1);
 }
 
+/* Unload the module from the host shutdown callback. */
 VOID
 folo_finish(VOID)
 {
      anxunload__me(0);
 }
 
+/* Clear the caller's following state on disconnect. */
 VOID
 folo_hangup(VOID)
 {
@@ -169,8 +178,9 @@ folo_hangup(VOID)
      follows[usrnum].leader=NOLEADER;
 }
 
+/* FOLLOW user. */
 VOID
-start_following(                   /* FOLLOW user                          */
+start_following(
 CHAR *name)
 {
      (*HotelSetFindMask)(NULL,0,1);
@@ -194,8 +204,9 @@ CHAR *name)
      }
 }
 
+/* FOLLOW ... */
 INT
-folo_input(VOID)                   /* FOLLOW ...                           */
+folo_input(VOID)
 {
      CHAR *name;
 
@@ -224,8 +235,9 @@ folo_input(VOID)                   /* FOLLOW ...                           */
      return(1);
 }
 
+/* A leader left: move his followers. */
 VOID
-take_along(                        /* a leader left: move his followers    */
+take_along(
 SHORT exit)
 {
      INT leader;
@@ -259,8 +271,9 @@ SHORT exit)
      }
 }
 
+/* Help about FOLLOW. */
 INT
-folo_help(                         /* help about FOLLOW                    */
+folo_help(
 USHORT what,
 SHORT arg,
 CHAR *topic)
@@ -286,8 +299,9 @@ CHAR *topic)
      return(0);
 }
 
+/* The hotel calls this. */
 INT
-folo_hook(                         /* the hotel calls this                 */
+folo_hook(
 LONG event,
 SHORT arg,
 CHAR *text)
@@ -321,6 +335,7 @@ CHAR *text)
      return(0);
 }
 
+/* Mark the end of the module routines. */
 VOID EXPORT
 end_funcs(VOID)
 {

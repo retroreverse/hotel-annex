@@ -60,8 +60,9 @@ CHAR nocolor[]="";
           return(0); \
      }
 
+/* Look for HOTELeconference. */
 GBOOL EXPORT
-HotelInitialize(VOID)              /* look for HOTELeconference            */
+HotelInitialize(VOID)
 {
      HMODULE hotel;
 
@@ -100,8 +101,9 @@ HotelInitialize(VOID)              /* look for HOTELeconference            */
      return(1);
 }
 
+/* HOTELeconference has gone. */
 GBOOL
-hotel_forget(VOID)                 /* HOTELeconference has gone            */
+hotel_forget(VOID)
 {
      HotelAddHook=no_number;
      HotelRemoveHook=no_number;
@@ -134,29 +136,34 @@ hotel_forget(VOID)                 /* HOTELeconference has gone            */
      return(1);
 }
 
+/* Return the fallback numeric result until the Hotel API is linked. */
 INT
 no_number()
 {
      return(0);
 }
 
+/* Return the fallback pointer until the Hotel API is linked. */
 CHAR *
 no_pointer()
 {
      return(NULL);
 }
 
+/* Return fallback text until the Hotel API is linked. */
 CHAR *
 no_text()
 {
      return(hotelnothing);
 }
 
+/* Ignore a Hotel API call while the module is unavailable. */
 VOID
 no_action()
 {
 }
 
+/* Return the fallback status until the Hotel API is linked. */
 CHAR *
 no_result()
 {
@@ -164,6 +171,7 @@ no_result()
      return(0);
 }
 
+/* Return the fallback channel mask until the Hotel API is linked. */
 CHAR *
 no_mask()
 {
@@ -172,8 +180,9 @@ no_mask()
      return(mask);
 }
 
+/* Return the ANSI escape sequence for a Hotel color code. */
 CHAR * EXPORT
-HotelAnsiColor(                    /* the ANSI sequence of a color         */
+HotelAnsiColor(
 INT color)
 {
      if (color < 1 || color > 15) {
