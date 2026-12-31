@@ -248,8 +248,8 @@ struct fefield action_fields[14]={
      {2,14,78,3,FEMORE,NULL,NULL,NULL,0,79},
      {2,16,78,3,FETEXT,acted.withboth,NULL,NULL,0,157},
      {2,17,78,3,FEMORE,NULL,NULL,NULL,0,79},
-     {2,22,78,0x3F,FETIPS,NULL,NULL,action_tips[0],0,79},
-     {1,24,78,0x8C,FEERROR}
+     {2,22,78,63,FETIPS,NULL,NULL,action_tips[0],0,79},
+     {1,24,78,140,FEERROR}
 };
 
 struct fesession action_session={  /* the action editor                    */
@@ -281,8 +281,8 @@ struct fefield class_fields[9]={
      {45,8,15,3,FETEXT,cl_nottype,NULL,NULL,FEUPPER|FENOSPC,NAMESIZ},
      {29,10,2,3,FEINT,&cl_color,NULL,NULL,FEMUST,1,15},
      {29,13,39,3,FETEXT,cl_desc,NULL,NULL,0,DESCSIZ},
-     {2,15,78,0x3F,FETIPS,NULL,NULL,class_tips[0],0,79},
-     {1,17,78,0x8C,FEERROR}
+     {2,15,78,63,FETIPS,NULL,NULL,class_tips[0],0,79},
+     {1,17,78,140,FEERROR}
 };
 
 struct fesession class_session={   /* the class editor                     */
@@ -333,8 +333,8 @@ struct fefield settings_fields[2*NSETTING+6]={
      SETLINE(14),SETLINE(15),SETLINE(16),SETLINE(17),SETLINE(18),SETLINE(19),SETLINE(20),
      NAMLINE(7),NAMLINE(8),NAMLINE(9),NAMLINE(10),NAMLINE(11),NAMLINE(12),NAMLINE(13),
      NAMLINE(14),NAMLINE(15),NAMLINE(16),NAMLINE(17),NAMLINE(18),NAMLINE(19),NAMLINE(20),
-     {2,22,78,0x3F,FETIPS,NULL,NULL,settings_tips[0],0,79},
-     {1,24,78,0x8C,FEERROR}
+     {2,22,78,63,FETIPS,NULL,NULL,settings_tips[0],0,79},
+     {1,24,78,140,FEERROR}
 };
 
 struct fesession settings_session={          /* the settings editor        */

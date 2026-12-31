@@ -505,7 +505,7 @@ int c)                             /*   (c=-1)                             */
           }
           if ((c&0xFF00) == 0x100) {
                c&=0xFF;
-               fedit_key(chan,0x100);
+               fedit_key(chan,256);
           }
      }
      switch (c) {
@@ -683,7 +683,7 @@ int c)                             /*   (c=-1)                             */
           chious(chan,backcur);
           usr->flags|=CHANGED;
           break;
-     case 0x7F:
+     case 127:
           for (i=usr->pos ; fld->text[i] != '\0' ; i++) {
                fld->text[i]=fld->text[i+1];
           }
@@ -1234,7 +1234,7 @@ int moveto)                        /*   and make it the active one?        */
                if (i >= 0) {
                     if (fld->type == FEUSER) {
                          stzcpy(line->text,userhint,line->width+1);
-                         ERRCOLOR(usr,0x0A);
+                         ERRCOLOR(usr,10);
                     }
                     else {
                          *line->text='\0';
@@ -1358,11 +1358,11 @@ check_field(void)                  /* 0=the new value is good              */
      usr=&users[usrnum];
      fld=&usr->session->fields[usr->field];
      if (fld->flags&FEMUST && *fld->text == '\0') {
-          ERRCOLOR(usr,0x8C);
+          ERRCOLOR(usr,140);
           feditsetfield(usrnum,usr->session->errfield,"You must fill in a value for this field.",0);
           return(1);
      }
-     ERRCOLOR(usr,0x8C);
+     ERRCOLOR(usr,140);
      feditsetfield(usrnum,usr->session->errfield,"",0);
      switch (fld->type) {
      case FEINT:
@@ -1436,14 +1436,14 @@ find_user(void)                    /* complete a name, or go through them  */
      if (usr->key == '<') {
           rc=qltbtv(fld->text,0);
           if (!rc) {
-               ERRCOLOR(usr,0x0A);
+               ERRCOLOR(usr,10);
                feditsetfield(usrnum,usr->session->errfield,"At first user.  Use the '>' key to list the next user.",0);
           }
      }
      else if (usr->key == '>') {
           rc=qgtbtv(fld->text,0);
           if (!rc) {
-               ERRCOLOR(usr,0x0A);
+               ERRCOLOR(usr,10);
                feditsetfield(usrnum,usr->session->errfield,"At last user.  Use the '<' key to list the previous user.",0);
           }
      }
@@ -1456,7 +1456,7 @@ find_user(void)                    /* complete a name, or go through them  */
      if (rc) {
           strcpy(fld->text,accbb->key);
           SHOWIT(usr,usr->field);
-          ERRCOLOR(usr,0x0A);
+          ERRCOLOR(usr,10);
           feditsetfield(usrnum,usr->session->errfield,"Use the '<' or '>' keys to list the previous or next user.",0);
      }
      rstbtv();

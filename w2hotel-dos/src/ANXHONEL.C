@@ -361,7 +361,7 @@ add_line(                          /* ADD text                             */
 char *text)
 {
      setbtv(lines);
-     therec->number=0x7FFFFFFFL;
+     therec->number=2147483647L;
      if (altbtv(NULL,&therec->number,0)) {
           therec->number++;
      }
@@ -390,7 +390,7 @@ char *filename)
           return(0);
      }
      setbtv(lines);
-     therec->number=0x7FFFFFFFL;
+     therec->number=2147483647L;
      if (altbtv(NULL,&therec->number,0)) {
           next_number=therec->number+1;
      }
@@ -493,7 +493,7 @@ say_line(void)                     /* the command alone: a line at random  */
      plrptr->last=now;
      plrptr->flags&=~WARNED;
      setbtv(lines);
-     therec->number=0x7FFFFFFFL;
+     therec->number=2147483647L;
      if (!altbtv(NULL,&therec->number,0)) {
           prfmsg(NOLINERS);
           rstbtv();

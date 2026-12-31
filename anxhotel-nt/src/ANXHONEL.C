@@ -355,7 +355,7 @@ add_line(                          /* ADD text                             */
 CHAR *text)
 {
      dfaSetBlk(lines);
-     therec->number=0x7FFFFFFFL;
+     therec->number=2147483647L;
      if (dfaAcqLT(NULL,&therec->number,0)) {
           therec->number++;
      }
@@ -384,7 +384,7 @@ CHAR *filename)
           return(0);
      }
      dfaSetBlk(lines);
-     therec->number=0x7FFFFFFFL;
+     therec->number=2147483647L;
      if (dfaAcqLT(NULL,&therec->number,0)) {
           next_number=therec->number+1;
      }
@@ -487,7 +487,7 @@ say_line(VOID)                     /* the command alone: a line at random  */
      plrptr->last=now;
      plrptr->flags&=~WARNED;
      dfaSetBlk(lines);
-     therec->number=0x7FFFFFFFL;
+     therec->number=2147483647L;
      if (!dfaAcqLT(NULL,&therec->number,0)) {
           prfmsg(NOLINERS);
           dfaRstBlk();

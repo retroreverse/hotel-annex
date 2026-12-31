@@ -89,25 +89,25 @@ CHAR c)
                key=KEYF1;
                break;
           case 'Q':
-               key=KEYF1+0x100;
+               key=KEYF1+256;
                break;
           case 'W':                /* Original: not 'w'                    */
-               key=KEYF1+0x200;
+               key=KEYF1+512;
                break;
           case 'x':
-               key=KEYF1+0x300;
+               key=KEYF1+768;
                break;
           case 't':
-               key=KEYF1+0x400;
+               key=KEYF1+1024;
                break;
           case 'u':
-               key=KEYF1+0x500;
+               key=KEYF1+1280;
                break;
           case 'q':
-               key=KEYF1+0x600;
+               key=KEYF1+1536;
                break;
           case 'r':
-               key=KEYF1+0x700;
+               key=KEYF1+1792;
                break;
           default:
                key=0;

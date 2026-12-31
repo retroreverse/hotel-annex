@@ -341,7 +341,7 @@ INT which)
           found=dfaAcqGT(tg,&key,1);
           break;
      case LAST:
-          key.number=0x7FFFFFFFL;
+          key.number=2147483647L;
      case PREVIOUS:
           found=dfaAcqLT(tg,&key,1);
           break;

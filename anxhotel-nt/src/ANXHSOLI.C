@@ -485,39 +485,39 @@ INT whole)                         /*   0=the next one covers most of it   */
      if (card == COVERED) {
           for (row=0 ; row < 4 ; row++) {
                if (plain) {
-                    PUT(x,y+row,0x0720)
+                    PUT(x,y+row,1824)
                }
                else {
-                    PUT(x,y+row,back_ibm[row][0]+0x4000)
+                    PUT(x,y+row,back_ibm[row][0]+16384)
                }
                for (column=1 ; column < 6 ; column++) {
-                    PUT(x+column,y+row,(plain ? back_plain : back_ibm)[row][column]+0x4700)
+                    PUT(x+column,y+row,(plain ? back_plain : back_ibm)[row][column]+18176)
                }
           }
           if (letter) {
-               PUTIN(3,2,letter+0x0E00)
+               PUTIN(3,2,letter+3584)
           }
      }
      else if (card == 0) {
           for (row=0 ; row < 4 ; row++) {
                for (column=0 ; column < 6 ; column++) {
-                    PUT(x+column,y+row,(plain ? empty_plain : empty_ibm)[row][column]+0x0200)
+                    PUT(x+column,y+row,(plain ? empty_plain : empty_ibm)[row][column]+512)
                }
           }
           if (letter) {
-               PUTIN(3,2,letter+0x0E00)
+               PUTIN(3,2,letter+3584)
           }
      }
      else {
           for (row=0 ; row < 4 ; row++) {
                if (plain) {
-                    PUT(x,y+row,0x0720)
+                    PUT(x,y+row,1824)
                }
                else {
-                    PUT(x,y+row,back_ibm[row][0]+0x7000)
+                    PUT(x,y+row,back_ibm[row][0]+28672)
                }
                for (column=1 ; column < 6 ; column++) {
-                    PUT(x+column,y+row,(plain ? front_plain : front_ibm)[row][column]+0x7000)
+                    PUT(x+column,y+row,(plain ? front_plain : front_ibm)[row][column]+28672)
                }
           }
           if (whole&1) {
@@ -533,7 +533,7 @@ INT whole)                         /*   0=the next one covers most of it   */
                PUTIN(5,2,(plain ? suits_plain[suit] : suits_ibm[suit])+suit_colors[suit])
           }
           if (letter) {
-               PUTIN(3,2,letter+0x0E00)
+               PUTIN(3,2,letter+3584)
           }
      }
 }
@@ -606,7 +606,7 @@ struct klondike *g)
      else {
           show_card(58,12,g->discard[n],'0',1);
      }
-     show_text(52,13,"Hand:",0x0A00,0);
+     show_text(52,13,"Hand:",2560,0);
      for (n=0,total=0 ; n < 4 ; n++) {
           if (g->found[n]) {
                total+=VALUE(g->found[n]);
@@ -832,7 +832,7 @@ struct cruel *g)
      show_card(16,0,g->found[2],'3',whole);
      show_card(24,0,g->found[3],'4',whole);
      for (n=0 ; n < 30 ; n++) {
-          PUT(n,4,0x02C4)
+          PUT(n,4,708)
      }
      for (i=0 ; i < 12 ; i++) {
           if (g->pile[i][0]) {
@@ -999,10 +999,10 @@ struct pyramid *g)
      }
      letter=max(0,(INT)strlen(g->hand)-1);
      show_card(5,1,g->hand[letter],'8',1);
-     show_text(6,5,"Hand",0x0A00,0);
+     show_text(6,5,"Hand",2560,0);
      letter=max(0,(INT)strlen(g->discard)-1);
      show_card(43,1,g->discard[letter],'9',1);
-     show_text(43,5,"Discard",0x0A00,0);
+     show_text(43,5,"Discard",2560,0);
      prfmsg(PYRAMTOP,plrptr->moves,g->gone);
      outprf(usrnum);
      show_screen();

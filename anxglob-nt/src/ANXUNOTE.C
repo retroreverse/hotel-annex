@@ -947,7 +947,7 @@ CHAR *name)
           memset(&wrk->notes,0,sizeof(struct notes));
           stzcpy(wrk->notes.userid,userid,UIDSIZ);
      }
-     (*bgnedt)(TEXTSIZ,wrk->notes.text,TOPSIZ,wrk->notes.userid,edit_done,0x40);
+     (*bgnedt)(TEXTSIZ,wrk->notes.text,TOPSIZ,wrk->notes.userid,edit_done,64);
      editing[usrnum]=1;
      return(1);
 }

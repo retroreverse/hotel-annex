@@ -63,8 +63,8 @@ struct fe2field option_fields[NOPTFLD]={
       "Everyone else will see this when you leave a room (leave blank for default)."},
      {2,12,78,1,3,FE2TEXT,0,NULL,
       "What do you want people to see when they look at you?"},
-     {1,24,78,1,0x8C,FE2ERROR},
-     {2,22,78,1,0x3F,FE2TIPS}
+     {1,24,78,1,140,FE2ERROR},
+     {2,22,78,1,63,FE2TIPS}
 };
 
 struct fe2session option_session={
@@ -92,8 +92,8 @@ struct fe2field region_fields[NRGNFLD]={
       "What room types should all rooms in this region automatically get?"},
      {50,13,15,1,3,FE2TEXT,FE2UPPER|FE2NOSPC,NULL,
       "What key is required to use the YELL command in this region?"},
-     {1,17,78,1,0x8C,FE2ERROR},
-     {2,15,78,1,0x3F,FE2TIPS}
+     {1,17,78,1,140,FE2ERROR},
+     {2,15,78,1,63,FE2TIPS}
 };
 
 struct fe2session region_session={

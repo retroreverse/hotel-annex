@@ -2132,10 +2132,10 @@ INT EXPORT
 CheckEditorVersion(                /* 0=ok, 1=module too old, -1=too new   */
 INT version)
 {
-     if (version < 0x100) {
+     if (version < 256) {
           return(1);
      }
-     if (version > 0x1FF) {
+     if (version > 511) {
           return(-1);
      }
      return(0);

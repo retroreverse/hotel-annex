@@ -230,8 +230,8 @@ struct fe2field action_fields[]={
       "What should others see if the action is typed with a username?"},
      {2,16,78,2,3,FE2TEXT,FE2ASIS,acted.withboth,
       "What should others see if the action is typed with a username and text?"},
-     {2,22,78,1,0x3F,FE2TIPS},
-     {2,24,78,1,0x8C,FE2ERROR}
+     {2,22,78,1,63,FE2TIPS},
+     {2,24,78,1,140,FE2ERROR}
 };
 
 struct fe2session action_session={ /* the action editor                    */
@@ -257,8 +257,8 @@ struct fe2field class_fields[10]={
       "What color should actions in this class show up in an ACTION LIST? (1-15)",1,15},
      {29,13,39,1,3,FE2TEXT,0,cl_desc,
       "What type of actions are in this class?  Give a brief description."},
-     {2,15,78,1,0x3F,FE2TIPS},
-     {2,17,78,1,0x8C,FE2ERROR}
+     {2,15,78,1,63,FE2TIPS},
+     {2,17,78,1,140,FE2ERROR}
 };
 
 struct fe2session class_session={  /* the class editor                     */
@@ -723,8 +723,8 @@ struct fe2field settings_fields[2*NSETTING+6]={
      SETLINE(14),SETLINE(15),SETLINE(16),SETLINE(17),SETLINE(18),SETLINE(19),SETLINE(20),
      NAMLINE(7),NAMLINE(8),NAMLINE(9),NAMLINE(10),NAMLINE(11),NAMLINE(12),NAMLINE(13),
      NAMLINE(14),NAMLINE(15),NAMLINE(16),NAMLINE(17),NAMLINE(18),NAMLINE(19),NAMLINE(20),
-     {2,22,78,1,0x3F,FE2TIPS},
-     {1,24,78,1,0x8C,FE2ERROR}
+     {2,22,78,1,63,FE2TIPS},
+     {1,24,78,1,140,FE2ERROR}
 };
 
 struct fe2session settings_session={    /* the settings editor             */

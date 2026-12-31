@@ -109,8 +109,8 @@ struct fefield option_fields[NOPTFLD]={
      {2,19,78,3,FETEXT,NULL,NULL,NULL,0,DESCSIZ-1},
      {2,20,78,3,FETEXT,NULL,NULL,NULL,0,DESCSIZ-1},
      {2,21,78,3,FETEXT,NULL,NULL,NULL,0,DESCSIZ-1},
-     {1,24,78,0x8C,FEERROR},
-     {2,22,78,0x3F,FETIPS,NULL,NULL,option_tips[0],0,DESCSIZ-1}
+     {1,24,78,140,FEERROR},
+     {2,22,78,63,FETIPS,NULL,NULL,option_tips[0],0,DESCSIZ-1}
 };
 
 struct fesession option_session={
@@ -178,8 +178,8 @@ char sexes[3][7]={"NOBODY","MALE\0..","FEMALE"};
 char kinds[3][11]={"NORMAL\0....","MASQUERADE","DARK ROOM"};
 
 struct fefield room_fields[NROOMFLD]={
-     {8,1,5,0x4F,FEINT,NULL,NULL,NULL,FEFIXED,1,32767},
-     {15,1,49,0x4E,FETEXT,NULL,NULL,NULL,FEFIXED,50},
+     {8,1,5,79,FEINT,NULL,NULL,NULL,FEFIXED,1,32767},
+     {15,1,49,78,FETEXT,NULL,NULL,NULL,FEFIXED,50},
      {9,2,29,3,FEUSER,NULL,NULL,NULL,FEMUST,USERSIZ},
      {2,4,78,3,FETEXT,NULL,NULL,NULL,0,DESCSIZ-1},
      {29,5,6,3,FECHOICE,NULL,NULL,sexes[0],0,7,3},
@@ -215,8 +215,8 @@ struct fefield room_fields[NROOMFLD]={
      {21,20,59,3,FETEXT,NULL,NULL,NULL,FECALL,NAMSIZ},
      {21,21,59,3,FETEXT,NULL,NULL,NULL,FECALL,NAMSIZ},
      {21,22,59,3,FETEXT,NULL,NULL,NULL,FECALL,NAMSIZ},
-     {1,24,78,0x8C,FEERROR},
-     {2,23,78,0x3F,FETIPS,NULL,NULL,room_tips[0],0,DESCSIZ-1}
+     {1,24,78,140,FEERROR},
+     {2,23,78,63,FETIPS,NULL,NULL,room_tips[0],0,DESCSIZ-1}
 };
 
 struct fesession room_session={
@@ -249,8 +249,8 @@ struct fefield region_fields[NRGNFLD]={
      {75,8,3,3,FEYESNO},
      {2,11,78,3,FETEXT,NULL,NULL,NULL,0,DESCSIZ-1},
      {50,13,15,3,FETEXT,NULL,NULL,NULL,FEUPPER,KEYSIZ},
-     {1,17,78,0x8C,FEERROR},
-     {2,15,78,0x3F,FETIPS,NULL,NULL,region_tips[0],0,DESCSIZ-1}
+     {1,17,78,140,FEERROR},
+     {2,15,78,63,FETIPS,NULL,NULL,region_tips[0],0,DESCSIZ-1}
 };
 
 struct fesession region_session={
